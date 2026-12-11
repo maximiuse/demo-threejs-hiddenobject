@@ -10,6 +10,11 @@ Steal An Egg 3D
 
 The `steal-an-egg/` folder contains a separate browser 3D game «Укради Яйцо» (a Steal An Egg clone): steal eggs from animals, outrun them back to your base, hatch pets, earn money and upgrade your speed. Keyboard and touch (iPhone / iPad) controls. See [steal-an-egg/README.md](steal-an-egg/README.md).
 
+SvetylikMath
+------------
+
+The `svetylikmath/` folder contains SvetylikMath, a mobile math solitaire PWA (cards are arithmetic examples grouped by answer). Source: branch `claude/dazzling-noether-cmfza5`. See [svetylikmath/README.md](svetylikmath/README.md).
+
 Features
 --------
 
