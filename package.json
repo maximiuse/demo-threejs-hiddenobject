@@ -1,0 +1,1 @@
+{ "name": "svetylikmath", "private": true, "type": "module", "scripts": { "test": "node tests/levels.test.js" } }

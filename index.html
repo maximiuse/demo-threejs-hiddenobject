@@ -1,24 +1,99 @@
 <!DOCTYPE html>
-<html lang="en">
-    <head>
-        <title>
-            Hidden Object Game
-        </title>
-        <meta charset="utf-8" content="width=device-width, user-scalable=no, minimum-scale=1.0, maximum-scale=1.0" name="viewport">
-        </meta>
-        <link charset="utf-8" href="css/style.css" media="screen" rel="stylesheet" title="no title">
-        </link>
-    </head>
-    <body>
-        <div id="container">
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <title>SvetylikMath</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="description" content="SvetylikMath — пасьянс из математических примеров">
+  <meta name="theme-color" content="#0a1820">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="SvetylikMath">
+  <meta name="format-detection" content="telephone=no">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="app">
+    <!-- Главное меню -->
+    <section id="screen-menu" class="screen active">
+      <div class="menu-wrap">
+        <div class="logo">
+          <div class="logo-glow"></div>
+          <div class="logo-cards">
+            <div class="mini-card mini-back"></div>
+            <div class="mini-card"><span>7×8</span><i></i><b>56</b></div>
+          </div>
+          <h1>Svetylik<span>Math</span></h1>
+          <p class="tagline">Пасьянс, где вместо карт — примеры</p>
         </div>
-        <script src="js/lib/three.js">
-        </script>
-        <script src="js/lib/virtualjoystick.js">
-        </script>
-        <script src="js/panoram.js">
-        </script>
-        <script src="js/items.js">
-        </script>
-    </body>
+        <button id="btn-continue" class="btn btn-primary hidden">Продолжить партию</button>
+        <div id="difficulty-list" class="difficulty-list"></div>
+        <div class="menu-footer">
+          <button id="btn-rules" class="btn btn-ghost">Как играть</button>
+          <button id="btn-sound" class="btn btn-ghost">Звук: вкл</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Выбор уровня -->
+    <section id="screen-levels" class="screen">
+      <header class="topbar">
+        <button class="icon-btn" data-action="to-menu" aria-label="Назад">
+          <svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>
+        </button>
+        <div class="topbar-title" id="levels-title">Уровни</div>
+        <div class="topbar-stars" id="levels-stars"></div>
+      </header>
+      <div class="levels-scroll">
+        <p class="levels-desc" id="levels-desc"></p>
+        <div id="level-grid" class="level-grid"></div>
+      </div>
+    </section>
+
+    <!-- Игра -->
+    <section id="screen-game" class="screen">
+      <header class="topbar">
+        <button class="icon-btn" data-action="to-levels" aria-label="К уровням">
+          <svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>
+        </button>
+        <div class="topbar-title">
+          <div id="game-title">Разминка</div>
+          <div class="game-sub" id="game-sub">Уровень 1</div>
+        </div>
+        <div class="stats">
+          <div class="stat" title="Ошибки"><span class="stat-ico err">✕</span><span id="stat-mistakes">0</span></div>
+          <div class="stat" title="Время"><span class="stat-ico">◷</span><span id="stat-time">0:00</span></div>
+        </div>
+      </header>
+      <div id="board">
+        <div id="tools" class="tools">
+          <button class="tool-btn" data-action="undo" aria-label="Отменить ход">
+            <svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/></svg>
+            <span>Отмена</span>
+          </button>
+          <button class="tool-btn" data-action="hint" aria-label="Подсказка">
+            <svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 00-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0012 3z"/></svg>
+            <span>Подсказка</span>
+          </button>
+          <button class="tool-btn" data-action="restart" aria-label="Начать заново">
+            <svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 11-2.3-5.7"/><path d="M20 4v5h-5"/></svg>
+            <span>Заново</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Модальное окно -->
+    <div id="modal" class="modal hidden">
+      <div class="modal-card" id="modal-card"></div>
+    </div>
+    <div id="toast" class="toast"></div>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
 </html>
