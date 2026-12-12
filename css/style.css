@@ -233,6 +233,7 @@ h1 span { color: var(--accent); }
   flex: 0 0 auto;
   color: var(--accent-ink);
 }
+.diff-badge.start { background: linear-gradient(160deg, #b5e6ff, #5fb8f0); }
 .diff-badge.easy { background: linear-gradient(160deg, #9ff0cf, #4fcf9b); }
 .diff-badge.medium { background: linear-gradient(160deg, #ffe08a, #ffb547); }
 .diff-badge.hard { background: linear-gradient(160deg, #ffab9d, #ff6b6b); }
@@ -413,8 +414,8 @@ h1 span { color: var(--accent); }
   opacity: 0.85;
 }
 .face .ans { display: none; color: #c27b00; }
-.card.in-slot .body { font-size: calc(var(--cw) * var(--bk, 0.3) * 0.82); }
-.card.in-slot .ans { display: block; }
+.card.show-ans .body { font-size: calc(var(--cw) * var(--bk, 0.3) * 0.82); }
+.card.show-ans .ans { display: block; }
 
 /* Карта-ответ */
 .card.answer .face {

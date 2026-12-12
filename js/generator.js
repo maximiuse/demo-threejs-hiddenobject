@@ -5,6 +5,13 @@ import { solve } from './solver.js';
 export const LEVELS_PER_DIFFICULTY = 30;
 
 export const DIFFICULTIES = {
+  start: {
+    id: 'start',
+    name: 'Старт',
+    desc: 'Примеры до 40: сложение, вычитание, простое умножение',
+    answers: 4, per: 4, slots: 3, cols: 4, down: [0, 1, 1, 2],
+    range: [8, 40],
+  },
   easy: {
     id: 'easy',
     name: 'Разминка',
@@ -145,6 +152,11 @@ const ops = {
 
 // Набор операций и их веса для каждого уровня сложности.
 const recipes = {
+  start: [
+    [3, (r, T) => ops.add(r, T, 2)],
+    [3, (r, T) => ops.sub(r, T, 2, 20, 40)],
+    [2, (r, T) => ops.mul(r, T, 2, 10, 10)],
+  ],
   easy: [
     [3, (r, T) => ops.add(r, T, 2)],
     [3, (r, T) => ops.sub(r, T, 2, 50, 99)],
@@ -205,11 +217,17 @@ export function makeExpressions(rng, diffId, T, count) {
   return chosen;
 }
 
-function pickAnswers(rng, diff) {
+// Первые уровни каждой сложности — на одну стопку короче.
+export function answersFor(diffId, level) {
+  const d = DIFFICULTIES[diffId];
+  return level <= 10 ? d.answers - 1 : d.answers;
+}
+
+function pickAnswers(rng, diff, count) {
   const [lo, hi] = diff.range;
   const result = [];
   let guard = 0;
-  while (result.length < diff.answers && guard++ < 1000) {
+  while (result.length < count && guard++ < 1000) {
     const T = randInt(rng, lo, hi);
     if (!result.some((r) => r.value === T)) {
       const exprs = makeExpressions(rng, diff.id, T, diff.per);
@@ -220,10 +238,10 @@ function pickAnswers(rng, diff) {
 }
 
 // Строит раздачу: карты, колонки, колода. Не проверяет решаемость.
-export function buildDeal(diffId, seed) {
+export function buildDeal(diffId, seed, count = DIFFICULTIES[diffId].answers) {
   const diff = DIFFICULTIES[diffId];
   const rng = mulberry32(seed);
-  const answers = pickAnswers(rng, diff);
+  const answers = pickAnswers(rng, diff, count);
   const cards = [];
   for (const a of answers) {
     cards.push({ id: cards.length, kind: 'answer', value: a.value, need: diff.per });
@@ -250,11 +268,11 @@ export function buildDeal(diffId, seed) {
 }
 
 // Раздача, которую гарантированно можно пройти.
-export function createDeal(diffId, baseSeed) {
+export function createDeal(diffId, baseSeed, count = DIFFICULTIES[diffId].answers) {
   for (let attempt = 0; attempt < 200; attempt++) {
     const seed = (baseSeed + attempt * 7919) >>> 0;
-    const deal = buildDeal(diffId, seed);
-    if (deal.answers === DIFFICULTIES[diffId].answers && solve(deal)) return deal;
+    const deal = buildDeal(diffId, seed, count);
+    if (deal.answers === count && solve(deal)) return deal;
   }
   throw new Error('Не удалось построить решаемый расклад');
 }

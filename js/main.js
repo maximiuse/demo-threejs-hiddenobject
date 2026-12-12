@@ -1,5 +1,5 @@
 // Экраны, меню, сохранение и запуск партий.
-import { DIFFICULTIES, LEVELS_PER_DIFFICULTY, createDeal, levelSeed } from './generator.js';
+import { DIFFICULTIES, LEVELS_PER_DIFFICULTY, createDeal, levelSeed, answersFor } from './generator.js';
 import { newGame, starsFor } from './game.js';
 import { Board } from './board.js';
 import { store } from './storage.js';
@@ -32,7 +32,7 @@ function starsText(n, total = 3) {
 function renderMenu() {
   const list = $('#difficulty-list');
   list.innerHTML = '';
-  const marks = { easy: 'I', medium: 'II', hard: 'III' };
+  const marks = { start: 'I', easy: 'II', medium: 'III', hard: 'IV' };
   for (const d of Object.values(DIFFICULTIES)) {
     const btn = document.createElement('button');
     btn.className = 'diff-card';
@@ -91,7 +91,7 @@ function startLevel(diff, level, saved = null) {
     state = saved.state;
     history = saved.history || [];
   } else {
-    state = newGame(createDeal(diff, levelSeed(diff, level)));
+    state = newGame(createDeal(diff, levelSeed(diff, level), answersFor(diff, level)));
   }
   $('#game-title').textContent = DIFFICULTIES[diff].name;
   $('#game-sub').textContent = `Уровень ${level}`;
@@ -190,7 +190,7 @@ function showRules() {
      <ol class="rules">
        <li>На каждой карте — пример. Считайте в уме: ответы на картах не написаны.</li>
        <li><b>★ Карта-ответ</b> открывает слот вверху. Кладите в этот слот все примеры с таким же ответом. Когда соберёте нужное число, стопка исчезнет и слот освободится.</li>
-       <li>В колоннах пример можно положить только на пример <b>с тем же ответом</b>. Одинаковые по ответу карты переносятся вместе.</li>
+       <li>В колоннах пример можно положить только на пример <b>с тем же ответом</b>. После этого ответ появится под чертой — пересчитывать не нужно. Одинаковые по ответу карты переносятся вместе.</li>
        <li>В пустую колонну можно положить любую карту, а в ячейку <b>+</b> — отложить одну карту.</li>
        <li>Нажмите на колоду, чтобы открыть карту. Когда колода кончится, нажмите ещё раз — она перевернётся.</li>
        <li>Карты можно перетаскивать или нажимать: сначала на карту, потом на место.</li>

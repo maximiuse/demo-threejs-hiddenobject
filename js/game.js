@@ -11,6 +11,7 @@ export function newGame(deal) {
     cell: null,
     slots: Array.from({ length: deal.slots }, () => []),
     gone: [],
+    known: [], // примеры, ответ которых уже показан (их правильно сложили в колонну)
     done: 0,
     total: deal.answers,
     moves: 0,
@@ -104,7 +105,15 @@ export function applyMove(s, ids, target) {
     s.cell = null;
   }
   if (target.zone === 'col') {
-    s.cols[target.index].push(...ids.map((id) => ({ id, up: true })));
+    const col = s.cols[target.index];
+    if (col.length) {
+      // Совпадение доказано — дальше показываем ответ под чертой.
+      s.known ??= [];
+      for (const id of [col[col.length - 1].id, ...ids]) {
+        if (!s.known.includes(id)) s.known.push(id);
+      }
+    }
+    col.push(...ids.map((id) => ({ id, up: true })));
   } else if (target.zone === 'cell') {
     s.cell = ids[0];
   } else if (target.zone === 'slot') {
