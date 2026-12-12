@@ -342,11 +342,29 @@ const partN=h=>h<5?'ночь':h<12?'утро':h<17?'день':'вечер';
 const dur=d=>{const h=Math.floor(d/60),m=d%60;return [h?h+' ч':'',m?m+' мин':''].filter(Boolean).join(' ')};
 
 /* ---------- sound & speech ---------- */
-let ac;
-function beep(notes){if(!store.sound)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state=='suspended')ac.resume();let t0=ac.currentTime;
-  for(const[f,d]of notes){const o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.0001,t0);g.gain.exponentialRampToValueAtTime(.22,t0+.02);g.gain.exponentialRampToValueAtTime(.0001,t0+d);o.connect(g);g.connect(ac.destination);o.start(t0);o.stop(t0+d+.03);t0+=d*.75}}catch(e){}}
+let ac=null,silent=null,warmed=false;
+// iOS: Web Audio по умолчанию играет в «тихом» канале и молчит при выключателе «Бесшумно».
+// audioSession.type='playback' (iOS 16.4+) или тихий <audio> переключают страницу в обычный канал.
+function silentWav(){const n=4410,buf=new ArrayBuffer(44+n*2),v=new DataView(buf),w=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};
+  w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,44100,true);v.setUint32(28,88200,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);
+  return URL.createObjectURL(new Blob([buf],{type:'audio/wav'}))}
+const isIOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform=='MacIntel'&&navigator.maxTouchPoints>1);
+function unlock(){if(!store.sound)return;try{
+  if(navigator.audioSession&&navigator.audioSession.type!='playback')navigator.audioSession.type='playback';
+  if(!ac)ac=new(window.AudioContext||window.webkitAudioContext)();
+  if(ac.state!='running'){ac.resume();const b=ac.createBuffer(1,1,22050),src=ac.createBufferSource();src.buffer=b;src.connect(ac.destination);src.start(0)}
+  if(isIOS&&!navigator.audioSession){if(!silent){silent=new Audio(silentWav());silent.loop=true;silent.setAttribute('playsinline','')}if(silent.paused)silent.play().catch(()=>{})}
+  if(!warmed&&window.speechSynthesis){warmed=true;const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}
+}catch(e){}}
+for(const ev of['pointerdown','touchend','click','keydown'])addEventListener(ev,unlock,{capture:true,passive:true});
+document.addEventListener('visibilitychange',()=>{if(silent){if(document.hidden)silent.pause();else if(store.sound)silent.play().catch(()=>{})}});
+function beep(notes){if(!store.sound||!ac)return;try{if(ac.state!='running')ac.resume();let t0=ac.currentTime+.01;
+  for(const[f,d]of notes){const o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.0001,t0);g.gain.exponentialRampToValueAtTime(.4,t0+.02);g.gain.exponentialRampToValueAtTime(.0001,t0+d);o.connect(g);g.connect(ac.destination);o.start(t0);o.stop(t0+d+.03);t0+=d*.75}}catch(e){}}
 const good=()=>beep([[660,.14],[880,.14],[1175,.26]]),bad=()=>beep([[260,.18],[200,.3]]),tick=()=>beep([[1400,.04]]);
-function say(txt){try{if(!store.sound||!window.speechSynthesis)return;const u=new SpeechSynthesisUtterance(txt.replace(/<[^>]+>/g,''));u.lang='ru-RU';u.rate=.92;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+let ruVoice=null;const pickVoice=()=>{try{const vs=speechSynthesis.getVoices();ruVoice=vs.find(v=>/^ru(-|_|$)/i.test(v.lang)&&v.localService)||vs.find(v=>/^ru/i.test(v.lang))||null}catch(e){}};
+if(window.speechSynthesis){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
+function say(txt){try{if(!store.sound||!window.speechSynthesis)return;const u=new SpeechSynthesisUtterance(txt.replace(/<[^>]+>/g,''));u.lang='ru-RU';u.rate=.92;if(ruVoice)u.voice=ruVoice;
+  if(speechSynthesis.speaking||speechSynthesis.pending){speechSynthesis.cancel();setTimeout(()=>speechSynthesis.speak(u),80)}else speechSynthesis.speak(u)}catch(e){}}
 
 /* ---------- art ---------- */
 function owl(m='ok'){
@@ -673,7 +691,7 @@ $('#aYes').onclick=()=>{store.best={};store.lessons={};store.last={};save();$('#
 
 /* ---------- shell ---------- */
 const sndBtn=()=>{$('#snd').innerHTML=store.sound?ICON.snd:ICON.mute;$('#snd').setAttribute('aria-pressed',store.sound)};
-$('#snd').onclick=()=>{store.sound=!store.sound;save();sndBtn();if(!store.sound)try{speechSynthesis.cancel()}catch(e){};good()};
+$('#snd').onclick=()=>{store.sound=!store.sound;save();sndBtn();if(store.sound){unlock();good()}else{try{speechSynthesis.cancel()}catch(e){}if(silent)silent.pause()}};
 $('#logo').innerHTML=owl();
 let view='';
 function show(v){if(!['learn','train','free','awards'].includes(v))v='learn';stopAll();view=v;

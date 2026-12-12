@@ -1,6 +1,6 @@
 // Service worker: приложение работает офлайн после первого открытия.
 // При изменении файлов увеличьте VERSION, чтобы обновить кэш.
-const VERSION = 'chasiki-v1';
+const VERSION = 'chasiki-v2';
 const FILES = [
   './',
   'index.html',
