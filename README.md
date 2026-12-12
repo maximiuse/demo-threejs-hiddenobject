@@ -15,6 +15,11 @@ SvetylikMath
 
 The `svetylikmath/` folder contains SvetylikMath, a mobile math solitaire PWA (cards are arithmetic examples grouped by answer). Source: branch `claude/dazzling-noether-cmfza5`. See [svetylikmath/README.md](svetylikmath/README.md).
 
+Часики
+------
+
+The `chasiki/` folder contains «Часики», a PWA for kids 7+ that teaches reading analog clocks: lessons on the hour, minute and second hands and seven trainers with levels and stars. Source: branch `claude/serene-maxwell-fvh05o`. Live: https://maximiuse.github.io/demo-threejs-hiddenobject/chasiki/
+
 Features
 --------
 
