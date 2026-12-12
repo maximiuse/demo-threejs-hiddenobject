@@ -1,6 +1,6 @@
 // Service worker: игра работает офлайн после первого открытия.
 // При изменении файлов увеличьте VERSION, чтобы обновить кэш.
-const VERSION = 'svetylikmath-v1';
+const VERSION = 'svetylikmath-v2';
 const FILES = [
   './',
   'index.html',

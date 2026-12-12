@@ -224,16 +224,17 @@ export class Board {
     const pos = new Map();
     const set = (id, x, y, z, up, extra = {}) => pos.set(id, { x, y, z, up, ...extra });
 
+    const known = new Set(s.known || []);
     s.cols.forEach((col, i) => {
       const off = this.columnOffsets(col);
       let y = g.cols[i].y;
       col.forEach((e, k) => {
-        set(e.id, g.cols[i].x, y, 100 + k, e.up);
+        set(e.id, g.cols[i].x, y, 100 + k, e.up, { showAns: e.up && known.has(e.id) });
         y += e.up ? off.up : off.down;
       });
     });
     s.slots.forEach((pile, i) => {
-      pile.forEach((id, k) => set(id, g.slots[i].x, g.slots[i].y, 300 + k, true, { inSlot: k > 0 }));
+      pile.forEach((id, k) => set(id, g.slots[i].x, g.slots[i].y, 300 + k, true, { showAns: k > 0 }));
     });
     if (s.cell !== null) set(s.cell, g.cell.x, g.cell.y, 350, true);
     s.stock.forEach((id, k) => {
@@ -285,7 +286,7 @@ export class Board {
       const moved = el.style.transform !== transform;
       el.classList.toggle('instant', instant);
       el.classList.toggle('up', p.up);
-      el.classList.toggle('in-slot', !!p.inSlot);
+      el.classList.toggle('show-ans', !!p.showAns);
       el.classList.toggle('buried', !!p.buried);
       el.style.transform = transform;
       if (moved && !instant) {
