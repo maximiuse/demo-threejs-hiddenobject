@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Часики с совой Тик</title>
-<meta name="claude:search" content="Детское приложение для изучения стрелочных часов: уроки про циферблат, часовую, минутную и секундную стрелки, половину и четверть, утро и вечер. Тренажёры: выбрать время, поставить стрелки пальцем, набрать время цифрами, сказать словами, поймать секунду, перевести в 24 часа, посчитать, сколько прошло. Яркий интерфейс в стиле приложения для iPad с совой-помощником, звёздами и наградами.">
+<meta name="claude:search" content="Детское приложение для изучения стрелочных часов: уроки про циферблат, часовую, минутную и секундную стрелки, половину и четверть, утро и вечер. Тренажёры: выбрать время, поставить стрелки пальцем, набрать время цифрами, сказать словами, поймать секунду, перевести в 24 часа, посчитать, сколько прошло. Яркий интерфейс в стиле приложения для iPad с совёнком-учителем Тиком, который читает уроки и задания вслух, звёздами и наградами.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Часики">
@@ -55,6 +55,7 @@ main{overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;padding:
 @media(min-width:820px){.clockbox{position:sticky;top:0}}
 .clock{width:min(100%,460px,calc(100vh - 250px));min-width:240px;height:auto;display:block;touch-action:none;filter:drop-shadow(0 10px 0 rgba(10,40,80,.18))}
 @media(max-width:819px){.clock{width:min(100%,400px,48vh)}}
+@media(max-width:819px){#gClock>.clock{width:min(100%,360px,34vh)}#gStage{gap:12px}.qrow .owl{width:52px;height:52px}.qrow{grid-template-columns:52px minmax(0,1fr)}.opt{min-height:62px}}
 .panel{background:var(--card);border-radius:28px;padding:clamp(16px,2.5vw,26px);box-shadow:0 6px 0 rgba(10,40,80,.12)}
 /* clock svg */
 .rim{fill:var(--mn)}
@@ -79,6 +80,21 @@ main{overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;padding:
 /* owl talk */
 .talk{display:grid;grid-template-columns:72px minmax(0,1fr);gap:12px;align-items:start}
 .talk .owl{width:72px;height:72px}
+.owlbtn{border:0;background:none;padding:0;position:relative;display:block;line-height:0;border-radius:20px}
+.owlbtn .badge{position:absolute;top:-4px;right:-6px;width:28px;height:28px;border-radius:50%;background:var(--mn);color:#fff;display:grid;place-items:center;box-shadow:0 2px 0 #0e3c8c}
+.owlbtn .badge svg{width:17px;height:17px}
+.pulse .badge{animation:pulse 1.2s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.25)}}
+.owl .jaw{transition:transform .1s}
+.talking .owl{animation:bob .5s ease-in-out infinite alternate;transform-origin:50% 100%}
+.talking .jaw{animation:jaw .18s ease-in-out infinite alternate}
+.talking .badge{background:var(--ok);box-shadow:0 2px 0 #0b6b38;animation:none}
+@keyframes bob{to{transform:rotate(-3deg) translateY(-2px)}}
+@keyframes jaw{to{transform:translateY(4px)}}
+.now{background:light-dark(#fff1b8,#4a4320);border-radius:8px;box-shadow:0 0 0 5px light-dark(#fff1b8,#4a4320)}
+.qrow{display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px;align-items:start}
+.qrow .owl{width:64px;height:64px}
+.end .owlbtn{margin:0 auto}
 .bubble{background:var(--card2);border-radius:22px;padding:14px 16px;position:relative}
 .bubble p:last-child{margin:0}
 .bubble h2{font-size:clamp(24px,3.4vw,32px);margin-bottom:10px}
@@ -114,7 +130,7 @@ main{overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;padding:
 .day .lab{font-size:14px;font-weight:700;color:var(--soft)}
 .day .cells{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:3px}
 .day .c{border-radius:8px;text-align:center;padding:4px 0;line-height:1.15}
-.day .c b{display:block;font-size:15px}.day .c small{font-size:13px;opacity:.85}
+.day .c b{display:block;font-size:15px}.day .c small{font-size:14px;opacity:.85}
 .day .am .c{background:light-dark(#fff1b8,#4a4320)}
 .day .pm .c{background:light-dark(#ffd6c2,#5a2e1f)}
 .day .pm small{font-weight:800}
@@ -220,6 +236,7 @@ main{overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;padding:
 <header class="top">
   <div class="brand"><span id="logo"></span><b>Часики</b></div>
   <div class="pill" id="starsTop" aria-label="Звёзды"></div>
+  <button class="ib" id="voice" aria-label="Совёнок говорит"></button>
   <button class="ib" id="snd" aria-label="Звук"></button>
 </header>
 <main id="main">
@@ -240,13 +257,12 @@ main{overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;padding:
       <div class="gtop">
         <button class="ib" id="gBack" aria-label="Назад к тренажёрам"></button>
         <h2 id="gTitle"></h2>
-        <button class="ib" id="gSay" aria-label="Прочитать задание вслух"></button>
         <div class="chips scroll" id="gLv"></div>
       </div>
       <div class="dots" id="gDots"></div>
       <div class="stage" id="gStage">
         <div class="clockbox" id="gClock"></div>
-        <div class="panel"><div class="q" id="gQ"></div><div id="gA"></div><div class="fb" id="gFb" aria-live="polite"></div></div>
+        <div class="panel"><div class="qrow"><span id="gOwl"></span><div class="q" id="gQ"></div></div><div id="gA"></div><div class="fb" id="gFb" aria-live="polite"></div></div>
       </div>
       <div class="panel end" id="gEnd" hidden></div>
     </div>
@@ -309,7 +325,7 @@ const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[
 const mod=(x,n)=>((x%n)+n)%n;
 
 /* ---------- storage ---------- */
-let store={best:{},lessons:{},last:{},sound:true};
+let store={best:{},lessons:{},last:{},sound:true,voice:true};
 try{Object.assign(store,JSON.parse(localStorage.getItem('chasiki.v1')||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem('chasiki.v1',JSON.stringify(store))}catch(e){}};
 
@@ -349,7 +365,8 @@ function silentWav(){const n=4410,buf=new ArrayBuffer(44+n*2),v=new DataView(buf
   w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,44100,true);v.setUint32(28,88200,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);
   return URL.createObjectURL(new Blob([buf],{type:'audio/wav'}))}
 const isIOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform=='MacIntel'&&navigator.maxTouchPoints>1);
-function unlock(){if(!store.sound)return;try{
+let userActed=false;
+function unlock(){userActed=true;if(!store.sound)return;try{
   if(navigator.audioSession&&navigator.audioSession.type!='playback')navigator.audioSession.type='playback';
   if(!ac)ac=new(window.AudioContext||window.webkitAudioContext)();
   if(ac.state!='running'){ac.resume();const b=ac.createBuffer(1,1,22050),src=ac.createBufferSource();src.buffer=b;src.connect(ac.destination);src.start(0)}
@@ -363,8 +380,31 @@ function beep(notes){if(!store.sound||!ac)return;try{if(ac.state!='running')ac.r
 const good=()=>beep([[660,.14],[880,.14],[1175,.26]]),bad=()=>beep([[260,.18],[200,.3]]),tick=()=>beep([[1400,.04]]);
 let ruVoice=null;const pickVoice=()=>{try{const vs=speechSynthesis.getVoices();ruVoice=vs.find(v=>/^ru(-|_|$)/i.test(v.lang)&&v.localService)||vs.find(v=>/^ru/i.test(v.lang))||null}catch(e){}};
 if(window.speechSynthesis){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
-function say(txt){try{if(!store.sound||!window.speechSynthesis)return;const u=new SpeechSynthesisUtterance(txt.replace(/<[^>]+>/g,''));u.lang='ru-RU';u.rate=.92;if(ruVoice)u.voice=ruVoice;
-  if(speechSynthesis.speaking||speechSynthesis.pending){speechSynthesis.cancel();setTimeout(()=>speechSynthesis.speak(u),80)}else speechSynthesis.speak(u)}catch(e){}}
+// Совёнок Тик говорит: голос устройства (на iPhone/iPad — «Milena»), чуть выше, как у совёнка.
+const canSpeak=()=>store.sound&&store.voice&&!!window.speechSynthesis;
+function speechify(x){x=String(x).replace(/<\/?(li|ol|p|br)[^>]*>/g,' ').replace(/<[^>]+>/g,'');
+  x=x.replace(/(\d+) ч(?![а-яё])/g,(m,n)=>n+' '+plural(+n,'час','часа','часов')).replace(/(\d+) мин(?![а-яё])/g,(m,n)=>n+' '+plural(+n,'минута','минуты','минут'));
+  x=x.replace(/(\d{1,2}):(\d{2})/g,(m,h,mm)=>h+' '+(mm=='00'?'ноль ноль':mm[0]=='0'?'ноль '+mm[1]:mm));
+  x=x.replace(/×/g,' умножить на ').replace(/=/g,' равно ').replace(/ \+ /g,' плюс ').replace(/[«»…]/g,'').replace(/ — /g,', ');
+  return x.replace(/\s+/g,' ').trim()}
+const N={tok:0,
+  clear(){for(const e of document.querySelectorAll('.talking'))e.classList.remove('talking');for(const e of document.querySelectorAll('.now'))e.classList.remove('now')},
+  stop(){N.tok++;N.clear();try{if(window.speechSynthesis)speechSynthesis.cancel()}catch(e){}},
+  // items: [{text, el}] — el подсвечивается, пока звучит; who — совёнок, который «говорит»
+  play(items,who,force){return new Promise(res=>{
+    if(!(force?store.sound&&window.speechSynthesis:canSpeak())){res();return}
+    const my=++N.tok;N.clear();
+    try{if(speechSynthesis.speaking||speechSynthesis.pending)speechSynthesis.cancel()}catch(e){}
+    let i=0;
+    const next=()=>{if(my!=N.tok)return res();N.clear();if(i>=items.length)return res();
+      const it=items[i++],txt=speechify(it.text);if(!txt)return next();
+      let fin=false,guard=0;const end=()=>{if(fin)return;fin=true;clearTimeout(guard);next()};
+      try{const u=new SpeechSynthesisUtterance(txt);u.lang='ru-RU';u.rate=.95;u.pitch=1.3;if(ruVoice)u.voice=ruVoice;u.onend=end;u.onerror=end;
+        if(who)who.classList.add('talking');if(it.el)it.el.classList.add('now');
+        guard=setTimeout(end,2500+txt.length*110);speechSynthesis.speak(u)}catch(e){end()}};
+    setTimeout(next,80)})}};
+const say=(txt,who,force)=>N.play([{text:txt}],who,force);
+const owlBtn=(m,label,cls='')=>`<button class="owlbtn ${cls}" aria-label="${label}">${owl(m)}<span class="badge">${ICON.say}</span></button>`;
 
 /* ---------- art ---------- */
 function owl(m='ok'){
@@ -378,13 +418,15 @@ function owl(m='ok'){
   <path d="M40 66q3 4 6 0M54 66q3 4 6 0M47 76q3 4 6 0" stroke="#d9b48a" stroke-width="2.4" fill="none" stroke-linecap="round"/>
   <circle cx="37" cy="43" r="15" fill="#fff"/><circle cx="63" cy="43" r="15" fill="#fff"/>
   <circle cx="37" cy="43" r="15" fill="none" stroke="#ffcc29" stroke-width="3"/><circle cx="63" cy="43" r="15" fill="none" stroke="#ffcc29" stroke-width="3"/>
-  ${eyes}<path d="M44 55h12l-6 9z" fill="#ff9f1c"/>
+  ${eyes}<path class="jaw" d="M46.5 59h7l-3.5 6z" fill="#e07b00"/><path d="M44 55h12l-6 8z" fill="#ff9f1c"/>
   <path d="M38 94l-4 5M42 94v5M58 94v5M62 94l4 5" stroke="#ff9f1c" stroke-width="3" stroke-linecap="round"/></svg>`}
 const star=(on=true)=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 5.9 6.5.9-4.7 4.6 1.1 6.4L12 17.3l-5.8 3 1.1-6.4-4.7-4.6 6.5-.9z" fill="${on?'#ffcc29':'none'}" stroke="${on?'#d99a00':'currentColor'}" stroke-width="1.6" stroke-linejoin="round" opacity="${on?1:.35}"/></svg>`;
 const stars=(n,max=3)=>`<span class="st">${Array.from({length:max},(_,i)=>star(i<n)).join('')}</span>`;
 const ICON={snd:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>',
   mute:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>',
   back:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>',
+  voice:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H10l-5 4v-4H4z"/><path d="M8 9.5h8M8 12.5h5"/></svg>',
+  novoice:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H10l-5 4v-4H4z"/><path d="M3 3l18 18"/></svg>',
   say:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/></svg>'};
 function mini(t,c='#1d5fd1'){const a=mod(t,720)/2,b=(t%60)*6,P=(r,d)=>[Math.sin(d*Math.PI/180)*r,-Math.cos(d*Math.PI/180)*r].map(v=>v.toFixed(1)).join(' ');
   let s='';for(let i=0;i<12;i++)s+=`<path d="M${P(36,i*30)}L${P(41,i*30)}" stroke="#14203a" stroke-width="2.4" stroke-linecap="round"/>`;
@@ -455,7 +497,7 @@ function animTo(c,target,ms=900,done){const from=c.t;let d=target-from;const L=c
 /* ---------- lessons ---------- */
 const LES=[
  {t:'Циферблат',clock:{hour:false,min:false},time:0,
-  text:['Привет! Я сова Тик. Давай вместе научимся понимать стрелочные часы.',
+  text:['Привет! Я совёнок Тик, твой учитель. Давай вместе научимся понимать стрелочные часы. Нажми на меня — и я всё прочитаю вслух.',
    'Круг с числами называется <b>циферблат</b>. На нём 12 чисел — от 1 до 12. Число 12 всегда наверху.',
    'Между числами есть маленькие чёрточки. Всего их 60 — столько минут в одном часе.',
    'Стрелки всегда идут в одну сторону: от 12 к 1, потом к 2, к 3 и дальше. Так и говорят — «по часовой стрелке».'],
@@ -501,24 +543,25 @@ const LES=[
 let li=0,lc=null;
 function lessonBar(){$('#lbar').innerHTML=LES.map((l,i)=>`<button data-i="${i}" class="${i==li?'on':''} ${store.lessons[i]?'done':''}"><i>${store.lessons[i]?'✓':i+1}</i>${esc(l.t)}</button>`).join('');
   const on=$('#lbar .on');on&&on.scrollIntoView({block:'nearest',inline:'nearest'})}
-function dayStrip(){const cell=(h,pm)=>`<div class="c${h<5||h>21?' night':''}"><b>${h12(h)}</b><small>${h}:00</small></div>`;
+function dayStrip(){const cell=(h,pm)=>`<div class="c${h<5||h>21?' night':''}"><b>${h12(h)}</b><small>${h}</small></div>`;
   return `<div class="day"><span class="lab">Ночь и утро — первый круг</span><div class="cells am">${Array.from({length:12},(_,i)=>cell(i)).join('')}</div>
   <span class="lab">День и вечер — второй круг (+12)</span><div class="cells pm">${Array.from({length:12},(_,i)=>cell(i+12)).join('')}</div></div>`}
 function renderLesson(i){
-  stopAll();li=i;const L=LES[i],T=L.task;lessonBar();
+  stopAll();N.stop();li=i;const L=LES[i],T=L.task;lessonBar();
   const extra=L.extra=='ff'?`<div class="row" style="margin:12px 0 0"><button class="btn sec" id="lFF">Прокрутить 1 час</button></div>`
    :L.extra=='ex'?`<div class="row" style="margin:12px 0 0">${[255,270,285].map(t=>`<button class="btn sec" data-ex="${t}">${dig(t)}</button>`).join('')}</div>`
    :L.extra=='day'?dayStrip():'';
-  $('#lPanel').innerHTML=`<div class="talk">${owl()}<div class="bubble"><h2>${esc(L.t)}</h2>${L.text.map(p=>p.startsWith('<ol')?p:`<p>${p}</p>`).join('')}</div></div>
+  $('#lPanel').innerHTML=`<div class="talk"><span id="lOwl">${owlBtn('ok','Послушать урок',canSpeak()&&userActed?'':'pulse')}</span><div class="bubble"><h2>${esc(L.t)}</h2>${L.text.map(p=>p.startsWith('<ol')?p:`<p>${p}</p>`).join('')}</div></div>
    ${extra}<div class="read" id="lRead"></div>
    <div class="task"><h3>Задание</h3><div class="q" id="lQ"></div><div id="lA"></div><div class="fb" id="lFb" aria-live="polite"></div></div>
-   <div class="row end"><button class="btn sec" id="lPrev" ${i?'':'disabled'}>Назад</button><button class="ib" id="lSay" aria-label="Прочитать вслух">${ICON.say}</button><button class="btn" id="lNext">${i<LES.length-1?'Дальше':'К тренажёрам'}</button></div>`;
+   <div class="row end"><button class="btn sec" id="lPrev" ${i?'':'disabled'}>Назад</button><button class="btn" id="lNext">${i<LES.length-1?'Дальше':'К тренажёрам'}</button></div>`;
   const readout=()=>{if(L.clock.hour&&L.clock.min)$('#lRead').innerHTML=`Сейчас: <b>${dig(lc.t)}</b> — ${esc(words(lc.t))}`;else if(L.clock.min)$('#lRead').innerHTML=`Минуты: <b>${lc.t%60}</b>`};
   let solved=false;
+  const owlEl=()=>$('#lOwl');
   const win=msg=>{if(solved)return;solved=true;good();store.lessons[i]=true;save();lessonBar();updTop();
-    $('#lFb').className='fb';$('#lFb').innerHTML=`<div class="win">${owl('happy')}<div><b>${msg}</b><br>Урок пройден!</div></div>`;
-    lc.opt({drag:null});$('#lNext').focus({preventScroll:true})};
-  const fail=msg=>{bad();$('#lFb').className='fb no';$('#lFb').textContent=msg};
+    $('#lFb').className='fb';$('#lFb').innerHTML=`<div class="win"><span id="lWin">${owl('happy')}</span><div><b>${msg}</b><br>Урок пройден!</div></div>`;
+    lc.opt({drag:null});$('#lNext').focus({preventScroll:true});say(msg+' Урок пройден!',$('#lWin'))};
+  const fail=msg=>{bad();$('#lFb').className='fb no';$('#lFb').textContent=msg;say(msg,owlEl())};
   lc=Clock($('#lClock'),Object.assign({},L.clock,{
     onChange:()=>readout(),
     onEnd:t=>{if(T.type=='set'&&mod(t,720)==T.target)win('Отлично, это '+dig(t)+'!');
@@ -526,7 +569,7 @@ function renderLesson(i){
   lc.set(L.time,0);readout();
   const q=$('#lQ');
   if(T.type=='tap'){let k=0;q.textContent=T.q(T.list[0]);
-    lc.opt({onNum:(n)=>{if(solved)return;if(n==T.list[k]){lc.mark(n,'good');tick();k++;if(k<T.list.length){q.textContent=T.q(T.list[k]);$('#lFb').textContent=''}else{q.textContent='Ты нашёл 3, 6, 9 и 12!';win('Молодец!')}}else{lc.mark(n,'bad');fail('Это '+n+'. Поищи ещё!')}}})}
+    lc.opt({onNum:(n)=>{if(solved)return;if(n==T.list[k]){lc.mark(n,'good');tick();k++;if(k<T.list.length){q.textContent=T.q(T.list[k]);$('#lFb').textContent='';say(q.textContent,owlEl())}else{q.textContent='Ты нашёл 3, 6, 9 и 12!';win('Молодец!')}}else{lc.mark(n,'bad');fail('Это '+n+'. Поищи ещё!')}}})}
   else if(T.type=='stop'){q.textContent=T.q;
     $('#lA').innerHTML=`<div class="row"><button class="btn blue" id="lStop">Стоп</button><span class="digital" id="lSec" style="font-size:44px">0</span></div>`;
     let run=true,s=0;const go=()=>{run=true;$('#lStop').textContent='Стоп';loop(dt=>{if(!run)return false;const p=Math.floor(s);s=(s+dt/1000)%60;if(Math.floor(s)!=p){lc.set(0,s);$('#lSec').textContent=Math.floor(s);tick()}})};
@@ -537,11 +580,17 @@ function renderLesson(i){
     $('#lA').querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(solved)return;if(b.textContent==T.answer){b.classList.add('good');win('Правильно: '+T.answer+'!')}else{b.classList.add('bad');b.disabled=true;fail(i==7?'Подумай: после 12 часов прибавляем 12.':'Сначала смотри на короткую стрелку — какое число она уже прошла?')}})}
   else q.textContent=T.q;
   if(L.extra=='ff')$('#lFF').onclick=()=>{animTo(lc,lc.t+60,2600,readout);const iv=setInterval(readout,60);setTimeout(()=>clearInterval(iv),2700)};
-  if(L.extra=='ex')$('#lPanel').querySelectorAll('[data-ex]').forEach(b=>b.onclick=()=>{animTo(lc,+b.dataset.ex,700,readout);say(words(+b.dataset.ex))});
+  if(L.extra=='ex')$('#lPanel').querySelectorAll('[data-ex]').forEach(b=>b.onclick=()=>{animTo(lc,+b.dataset.ex,700,readout);say(b.textContent+' — '+words(+b.dataset.ex),owlEl())});
   $('#lPrev').onclick=()=>{renderLesson(i-1);$('#main').scrollTo(0,0)};
   $('#lNext').onclick=()=>{if(i<LES.length-1){renderLesson(i+1);$('#main').scrollTo(0,0)}else location.hash='train'};
-  $('#lSay').onclick=()=>say(L.t+'. '+L.text.join(' ')+' Задание: '+q.textContent);
+  const tell=()=>{const bub=$('#lPanel .bubble');$('#lOwl .owlbtn').classList.remove('pulse');
+    const items=[...bub.querySelectorAll('h2, :scope > p, li')].map(el=>({text:el.tagName=='H2'?'Урок '+(i+1)+'. '+el.textContent:el.innerHTML,el}));
+    items.push({text:'Задание. '+q.textContent,el:q});
+    N.play(items,owlEl())};
+  $('#lOwl').onclick=()=>{if(owlEl().classList.contains('talking'))N.stop();else{if(!canSpeak())hintVoice();tell()}};
+  if(userActed)tell();
 }
+function hintVoice(){if(!store.sound){store.sound=true;save();sndBtn();unlock()}if(!store.voice){store.voice=true;save();voiceBtn()}}
 $('#lbar').onclick=e=>{const b=e.target.closest('button');if(b)renderLesson(+b.dataset.i)};
 
 /* ---------- trainer ---------- */
@@ -559,9 +608,10 @@ const PRAISE=['Верно!','Отлично!','Молодец!','Супер!','�
 let G=null,gc=null;
 function renderModes(){$('#modes').innerHTML=MODES.map(m=>`<button class="mode" data-m="${m.id}">${mini(m.t,m.id=='sec'?'#ff8a00':m.id=='day'?'#e63946':'#1d5fd1')}<div><h3>${esc(m.n)}</h3><p>${esc(m.d)}</p><div class="st">${m.lv.map((_,i)=>star((store.best[m.id+'-'+i]||0)>0)).join('')}</div></div></button>`).join('')}
 $('#modes').onclick=e=>{const b=e.target.closest('.mode');if(b)startGame(b.dataset.m,store.last[b.dataset.m]||0)};
-$('#gBack').innerHTML=ICON.back;$('#gSay').innerHTML=ICON.say;
-$('#gBack').onclick=()=>{stopAll();G=null;$('#game').hidden=true;$('#modesWrap').hidden=false;renderModes()};
-$('#gSay').onclick=()=>G&&say($('#gQ').textContent);
+$('#gBack').innerHTML=ICON.back;
+$('#gBack').onclick=()=>{stopAll();N.stop();G=null;$('#game').hidden=true;$('#modesWrap').hidden=false;renderModes()};
+const gOwl=()=>$('#gOwl');const setOwl=m=>{gOwl().innerHTML=owlBtn(m,'Повторить задание')};
+$('#gOwl').onclick=()=>{if(!G)return;if(gOwl().classList.contains('talking')){N.stop();return}if(!canSpeak())hintVoice();say(G.say||$('#gQ').textContent,gOwl())};
 $('#gLv').onclick=e=>{const b=e.target.closest('button');if(b&&G)startGame(G.mode,+b.dataset.l)};
 function startGame(mode,lv){stopAll();const M=MODES.find(m=>m.id==mode);lv=Math.min(lv,M.lv.length-1);
   G={mode,M,lv,st:M.lv[lv].s,q:0,score:0,res:[],tries:0,lock:false,prev:-1};store.last[mode]=lv;save();
@@ -573,12 +623,15 @@ function dots(){$('#gDots').innerHTML=Array.from({length:10},(_,i)=>`<i class="$
 function fb(h,c=''){const f=$('#gFb');f.className='fb '+c;f.innerHTML=h}
 function rt(step=G.st,L=720){let t;do{t=rnd(L/step)*step}while(t==G.prev);G.prev=t;return t}
 function one(o){gc=Clock($('#gClock'),o);return gc}
-function nextQ(){stopAll();G.tries=0;G.lock=false;fb('');if(G.q>=10)return endGame();dots();Q[G.mode]()}
+function nextQ(){stopAll();G.tries=0;G.lock=false;G.say=null;fb('');if(G.q>=10)return endGame();dots();Q[G.mode]();setOwl('ok');say(G.say||$('#gQ').textContent,gOwl())}
 function win(){if(G.lock||G.q>=10)return;G.lock=true;const first=G.tries==0;G.res[G.q]=first?1:0;if(first)G.score++;good();
-  fb(`<b>${first?PRAISE[rnd(PRAISE.length)]:'Получилось!'}</b> ${G.exp}`,'ok');dots();tmo=setTimeout(()=>{G.q++;nextQ()},first?1400:2000)}
+  const pr=first?PRAISE[rnd(PRAISE.length)]:'Получилось!',g0=G,q0=G.q;
+  fb(`<b>${pr}</b> ${G.exp}`,'ok');dots();setOwl('happy');
+  Promise.all([say(pr+' '+G.exp,gOwl()),new Promise(r=>{tmo=setTimeout(r,first?1400:2000)})]).then(()=>{if(G===g0&&G.q===q0&&!$('#game').hidden){G.q++;nextQ()}})}
 function miss(reveal,msg){if(G.lock||G.q>=10)return;G.tries++;bad();
-  if(G.tries<2){fb('Не совсем. '+(msg||G.hint),'no');return true}
-  G.lock=true;G.res[G.q]=0;reveal&&reveal();dots();
+  setOwl('sad');
+  if(G.tries<2){fb('Не совсем. '+(msg||G.hint),'no');say('Не совсем. '+(msg||G.hint),gOwl());return true}
+  G.lock=true;G.res[G.q]=0;reveal&&reveal();dots();say('Правильно так: '+G.exp,gOwl());
   fb(`Правильно так: ${G.exp}<br><button class="btn" id="gNext">Дальше</button>`,'no');
   $('#gNext').onclick=()=>{G.q++;nextQ()};return false}
 function opts(list,correct,wide){
@@ -597,6 +650,7 @@ const Q={
  set(){const t=rt();let s0;do{s0=rt()}while(s0==t);G.prev=t;
   one({ring:G.lv>=3,drag:['hour','min'],step:G.st});gc.set(s0,0);
   G.exp=`${dig(t)} — ${words(t)}.`;
+  G.say='Поставь стрелки: '+words(t)+'.';
   $('#gQ').innerHTML=`Поставь стрелки на<span class="tgt">${dig(t)}</span><small>${esc(words(t))}</small>`;
   $('#gA').innerHTML='<button class="btn blue" id="gChk" style="width:100%">Проверить</button>';
   $('#gChk').onclick=()=>{if(G.lock)return;const c=mod(gc.t,720);if(c==t){gc.opt({drag:null});win();return}
@@ -625,6 +679,7 @@ const Q={
   one({hour:false,min:false,sec:true,ring:true});
   const name=tg==0?'60 — наверху, у числа 12':`${tg} ${plural(tg,'секунду','секунды','секунд')}`;
   G.exp=`стрелка должна была остановиться на ${tg||60}.`;
+  G.say=`Нажми «Стоп», когда секундная стрелка покажет ${tg||60}.`;
   $('#gQ').innerHTML=`Нажми «Стоп», когда секундная стрелка покажет<span class="tgt">${tg||60}</span><small>${esc(name)}</small>`;
   $('#gA').innerHTML='<button class="btn blue" id="gStop" style="width:100%;min-height:72px;font-size:26px">Стоп!</button>';
   const tol=G.lv<2?1:0;let s0,trav,gap,live=false;
@@ -639,6 +694,7 @@ const Q={
   const flip=mod(t24+720,1440),c=[flip,t24+60,t24-60,flip+60,flip-60].map(x=>dig24(mod(x,1440)));
   G.exp=`${dig(t)} ${part(h)} — это ${dig24(t24)}.`+(h>=13?` ${h12(h)} + 12 = ${h}.`:h==12?' Полдень — это 12:00.':h==0?' Полночь — это 0:00.':' До обеда цифры те же.');
   G.hint=h>=12?'Сейчас после обеда — прибавь 12 к часам.':'Сейчас до обеда — часы на электронных часах такие же.';
+  G.say=`Часы показывают ${words(t)}. Сейчас ${partN(h)}. Что покажут электронные часы?`;
   $('#gQ').innerHTML=`<div class="scene">${sky(h)}<div>Часы показывают <b>${dig(t)}</b>.<br>Сейчас <b>${partN(h)}</b>.</div></div>Что покажут электронные часы?`;
   opts(pickOpts(dig24(t24),c),dig24(t24))},
  gap(){const t1=rt(),d=G.lv==0?(1+rnd(5))*60:G.lv==1?(1+rnd(8))*30:(1+rnd(30))*5,t2=mod(t1+d,720),st=G.st;
@@ -652,11 +708,14 @@ function endGame(){stopAll();const s=G.score,n=s>=10?3:s>=8?2:s>=6?1:0,key=G.mod
   const was=store.best[key]||0;if(n>was){store.best[key]=n;save()}updTop();if(n)good();
   $('#gStage').hidden=true;$('#gDots').hidden=true;$('#gFb').innerHTML='';
   const hasNext=G.lv<G.M.lv.length-1;
-  $('#gEnd').hidden=false;$('#gEnd').innerHTML=`${owl(n?'happy':'sad')}<h2>${s} из 10</h2><div class="bigst">${Array.from({length:3},(_,i)=>star(i<n)).join('')}</div>
-   <p>${n==3?'Идеально! Ты настоящий знаток часов.':n==2?'Очень хорошо! Ещё чуть-чуть — и будет три звезды.':n==1?'Неплохо! Потренируйся ещё.':'Ничего страшного! Попробуй снова или загляни в уроки.'}${n>was&&was?' Новый рекорд!':''}</p>
+  const msg=(n==3?'Идеально! Ты настоящий знаток часов.':n==2?'Очень хорошо! Ещё чуть-чуть — и будет три звезды.':n==1?'Неплохо! Потренируйся ещё.':'Ничего страшного! Попробуй снова или загляни в уроки.')+(n>was&&was?' Новый рекорд!':'');
+  $('#gEnd').hidden=false;$('#gEnd').innerHTML=`<span id="eOwl">${owlBtn(n?'happy':'sad','Послушать ещё раз')}</span><h2>${s} из 10</h2><div class="bigst">${Array.from({length:3},(_,i)=>star(i<n)).join('')}</div>
+   <p>${msg}</p>
    <div class="row"><button class="btn sec" id="eAgain">Ещё раз</button>${hasNext&&n?`<button class="btn" id="eNext">Следующий уровень</button>`:''}<button class="btn sec" id="eMenu">Все тренажёры</button></div>`;
   $('#eAgain').onclick=()=>startGame(G.mode,G.lv);$('#eMenu').onclick=()=>$('#gBack').click();
   if($('#eNext'))$('#eNext').onclick=()=>startGame(G.mode,G.lv+1);
+  const tellEnd=()=>say(`${s} ${plural(s,'правильный ответ','правильных ответа','правильных ответов')} из десяти. ${msg}`,$('#eOwl'));
+  $('#eOwl').onclick=()=>{if(!canSpeak())hintVoice();tellEnd()};tellEnd();
   $('#main').scrollTo(0,0)}
 
 /* ---------- free clock ---------- */
@@ -676,7 +735,7 @@ $('#fHand').onclick=()=>{fLive=false;renderFree()};
 $('#fSteps').onclick=e=>{const b=e.target.closest('[data-d]');if(b){fc.set(mod(fc.t+ +b.dataset.d,1440));freeRead()}};
 [['tH','hour'],['tM','min'],['tS','sec'],['tR','ring'],['tP','hint']].forEach(([id,k])=>$('#'+id).onchange=e=>{fc.opt({[k]:e.target.checked});freeRead()});
 $('#tD').onchange=freeRead;
-$('#fSay').onclick=()=>{const t=fc.t;say('Сейчас '+words(t)+' '+part(Math.floor(t/60))+'. На электронных часах '+Math.floor(t/60)+' '+plural(Math.floor(t/60),'час','часа','часов')+' '+(t%60)+' '+plural(t%60,'минута','минуты','минут'))};
+$('#fSay').onclick=()=>{const t=fc.t;N.stop();say('Сейчас '+words(t)+' '+part(Math.floor(t/60))+'. На электронных часах '+Math.floor(t/60)+' '+plural(Math.floor(t/60),'час','часа','часов')+' '+(t%60)+' '+plural(t%60,'минута','минуты','минут'),null,true)};
 
 /* ---------- awards ---------- */
 const total=()=>Object.values(store.best).reduce((a,b)=>a+b,0);
@@ -690,11 +749,13 @@ $('#aNo').onclick=()=>{$('#aConf').hidden=true};
 $('#aYes').onclick=()=>{store.best={};store.lessons={};store.last={};save();$('#aConf').hidden=true;renderAwards();updTop();lessonBar()};
 
 /* ---------- shell ---------- */
+const voiceBtn=()=>{$('#voice').innerHTML=store.voice?ICON.voice:ICON.novoice;$('#voice').setAttribute('aria-pressed',store.voice)};
+$('#voice').onclick=()=>{store.voice=!store.voice;save();voiceBtn();if(store.voice){if(!store.sound){store.sound=true;save();sndBtn();unlock()}say('Привет! Я совёнок Тик. Буду тебе всё рассказывать.',$('#logo'))}else N.stop()};
 const sndBtn=()=>{$('#snd').innerHTML=store.sound?ICON.snd:ICON.mute;$('#snd').setAttribute('aria-pressed',store.sound)};
-$('#snd').onclick=()=>{store.sound=!store.sound;save();sndBtn();if(store.sound){unlock();good()}else{try{speechSynthesis.cancel()}catch(e){}if(silent)silent.pause()}};
+$('#snd').onclick=()=>{store.sound=!store.sound;save();sndBtn();if(store.sound){unlock();good()}else{N.stop();if(silent)silent.pause()}};
 $('#logo').innerHTML=owl();
 let view='';
-function show(v){if(!['learn','train','free','awards'].includes(v))v='learn';stopAll();view=v;
+function show(v){if(!['learn','train','free','awards'].includes(v))v='learn';stopAll();N.stop();view=v;
   for(const s of document.querySelectorAll('.view'))s.hidden=s.id!='v-'+v;
   for(const b of document.querySelectorAll('#tabs button'))b.classList.toggle('on',b.dataset.v==v);
   if(v=='learn')renderLesson(li);
@@ -704,7 +765,7 @@ function show(v){if(!['learn','train','free','awards'].includes(v))v='learn';sto
   $('#main').scrollTo(0,0)}
 $('#tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(location.hash=='#'+b.dataset.v)show(b.dataset.v);else location.hash=b.dataset.v};
 addEventListener('hashchange',()=>show(location.hash.slice(1)));
-function start(d){d=d||{};if(typeof d.li=='number')li=Math.min(d.li,LES.length-1);sndBtn();updTop();show(location.hash.slice(1)||d.view||'learn')}
+function start(d){d=d||{};if(typeof d.li=='number')li=Math.min(d.li,LES.length-1);sndBtn();voiceBtn();updTop();show(location.hash.slice(1)||d.view||'learn')}
 window.claude?.hot?.snapshot?.(()=>({view,li}));
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 try{if('serviceWorker' in navigator&&window.isSecureContext&&location.protocol=='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
