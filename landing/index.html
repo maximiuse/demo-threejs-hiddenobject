@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>NIX Design</title>
+<meta name="claude:search" content="Landing page for NIX Design, a UI/UX studio of AI-enabled designers: accessibility audits, vibe code audits, a software factory, prototypes. Visitors move an x-ray lens over the headline, hunt for seven defects in a fake app, tune a contrast pair, play with prototypes and run a live contrast check of the page itself. Pink, cobalt and oxblood with huge variable type.">
+<meta name="description" content="A UI/UX studio where every designer runs their own AI agents. Accessibility audits, vibe code audits, a software factory and prototypes.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preload" href="fonts/flex-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header id="nav">
+  <a class="logo" href="#top" aria-label="NIX Design, back to top">
+    <svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17.5" fill="none" stroke="currentColor" stroke-width="5"/><path d="M20 2.5a17.5 17.5 0 0 1 0 35z" fill="currentColor"/></svg>
+    <span>NIX Design</span>
+  </a>
+  <nav aria-label="Sections">
+    <a href="#services">Services</a><a href="#vibe">Vibe code</a><a href="#access">Accessibility</a><a href="#factory">Factory</a><a href="#proto">Prototypes</a><a href="#team">Team</a>
+  </nav>
+  <button type="button" class="check" data-check aria-pressed="false">Audit this page</button>
+  <details class="more"><summary>Menu</summary><div>
+    <a href="#services">Services</a><a href="#vibe">Vibe code</a><a href="#access">Accessibility</a><a href="#factory">Factory</a><a href="#proto">Prototypes</a><a href="#team">Team</a><a href="#contact">Contact</a>
+    <button type="button" data-check aria-pressed="false">Audit this page</button>
+  </div></details>
+</header>
+
+<main id="main">
+
+<section class="hero" id="top" data-nav="pink">
+  <div class="in" id="heroin">
+    <div class="top">
+      <h1 class="kinwrap"><span class="vh">We see through screens</span>
+        <span class="kin" aria-hidden="true">WE SEE</span>
+        <span class="kin" aria-hidden="true">THROUGH</span>
+        <span class="kin short" aria-hidden="true">SCREENS</span>
+      </h1>
+      <p class="lead" data-n="line height 1.4">NIX Design is a UI/UX studio where every designer runs their own AI agents. We find what breaks an interface for people and fix it before release.</p>
+    </div>
+    <div class="foot">
+      <a class="btn" href="#contact" data-n="56 px tall">Show us a screen</a>
+      <a class="btn line" href="#vibe" data-n="56 px tall">Find seven defects</a>
+      <p data-n="p, 16 px">This headline has a contrast of <b id="cr">10.6:1</b>. WCAG asks for at least 4.5:1. Below that, some people simply can’t read you.</p>
+    </div>
+  </div>
+</section>
+
+<section class="state band" data-nav="pink" aria-label="About us">
+  <p id="wave">Our agents sketch options, write code and run checks faster than any of us. We decide which problem is worth solving, which answer makes sense to a person, and what gets nixed.</p>
+</section>
+
+<section class="serv band" id="services" data-nav="pink">
+  <h2>What we do</h2>
+  <ul>
+    <li><h3>Accessibility audits</h3><p>We walk your product with a keyboard, a screen reader and heavy zoom. You get a list of barriers with ready-made fixes. <b>2 weeks</b></p></li>
+    <li><h3>Vibe code audits</h3><p>We take what AI built and separate what works from what only looks like it does: states, copy, flows, code. <b>5 days</b></p></li>
+    <li><h3>Software factory</h3><p>A production line where agents build and designers sign off. A brief goes in, a working service comes out. <b>from 3 weeks</b></p></li>
+    <li><h3>Prototypes</h3><p>Clickable, in the browser, on live data. Each one answers a single question. <b>2 days</b></p></li>
+    <li><h3>Design systems</h3><p>Tokens and components that a designer, a developer and an agent all read the same way. <b>from 6 weeks</b></p></li>
+    <li><h3>User research</h3><p>Interviews and tests with people, screen reader users included. Agents transcribe, we draw the conclusions. <b>1 to 3 weeks</b></p></li>
+    <li><h3>Team training</h3><p>We teach designers to brief agents and check their output, using your own projects. <b>4 sessions</b></p></li>
+  </ul>
+</section>
+
+<section class="vibe" id="vibe" data-nav="blue">
+  <div class="band duo">
+    <div class="txt">
+      <h2>Nix seven defects</h2>
+      <p class="sub">This doctor booking app was made in one evening with one prompt. It looks lively. Click anything that seems off, and it gets fixed on the spot.</p>
+      <p class="score" aria-live="polite"><span id="found">0</span><span> of 7</span></p>
+      <p id="say" role="status">Start with the greeting.</p>
+      <div class="acts"><button type="button" class="btn" id="all">Show all</button><button type="button" class="btn line" id="again">Start over</button></div>
+    </div>
+    <div class="mock" id="mock" data-exhibit>
+      <div class="mbar"><i></i><i></i><i></i><span>medflow-ai.example</span></div>
+      <div class="mhead">
+        <span class="mlogo"><span class="bad">✨ MedFlow AI</span><span class="good">City Clinic</span></span>
+        <button type="button" class="bug" data-b="3" aria-label="Inspect the corner icon"><span class="bad tiny">☰</span><span class="good menu">Menu</span></button>
+      </div>
+      <div class="mbody">
+        <button type="button" class="bug" data-b="0" aria-label="Inspect the greeting"><span class="bad mh">Hello, undefined! 👋</span><span class="good mh">See a doctor</span></button>
+        <button type="button" class="bug" data-b="1" aria-label="Inspect the subtitle"><span class="bad pale">Fill in the form to continue using the service</span><span class="good dark">Takes a minute. All you need is your phone.</span></button>
+        <button type="button" class="bug" data-b="2" aria-label="Inspect the patient counter"><span class="bad stat"><strong>1,000,000+</strong> happy patients 🚀</span><span class="good stat"><strong>4:40 pm</strong> is the next free slot today</span></button>
+        <button type="button" class="bug" data-b="4" aria-label="Inspect the first field"><span class="bad fld ph">Enter data</span><span class="good"><small>Phone</small><span class="fld">(555) 010-0142</span></span></button>
+        <button type="button" class="bug" data-b="5" aria-label="Inspect the second field"><span class="bad fld err">58</span><span class="good"><small>Year of birth</small><span class="fld err">58</span><small class="msg">Use four digits, for example 1958</small></span></button>
+        <button type="button" class="bug" data-b="6" aria-label="Inspect the buttons"><span class="bad two"><span>Continue</span><span>Continue</span></span><span class="good two"><span>Book 4:40 pm</span><span>Pick another time</span></span></button>
+      </div>
+    </div>
+  </div>
+  <div class="band report">
+    <h3>What you found</h3>
+    <ol id="log"></ol>
+  </div>
+</section>
+
+<section class="lab" id="access" data-nav="white">
+  <div class="field" id="field" data-exhibit>
+    <h2>Drag until you can read it</h2>
+    <div class="num" id="num" aria-hidden="true">2.1</div>
+    <p id="sample">This text uses the pair you picked. By the time you stop seeing it, someone else stopped long ago.</p>
+  </div>
+  <div class="panel band">
+    <div class="ctl">
+      <label for="lt">Text lightness</label><input type="range" id="lt" min="0" max="100" value="96">
+      <label for="lb">Background lightness</label><input type="range" id="lb" min="0" max="100" value="62">
+      <label for="hu">Hue</label><input type="range" id="hu" min="0" max="360" value="14">
+    </div>
+    <ul class="verd" id="verd" aria-live="polite"><li><b>3:1</b> large text and icons <span></span></li><li><b>4.5:1</b> body text <span></span></li><li><b>7:1</b> strict AAA level <span></span></li></ul>
+    <div class="fixit"><button type="button" class="btn" id="fix">Fix this pair</button><p id="pair"></p></div>
+  </div>
+  <div class="checks band">
+    <h3>Contrast takes fifteen minutes. The other two weeks go into this</h3>
+    <dl>
+      <div><dt>Keyboard</dt><dd>Every flow from sign-in to payment without a mouse. Visible focus, logical order, no traps.</dd></div>
+      <div><dt>Screen reader</dt><dd>NVDA, VoiceOver and TalkBack. We close our eyes and listen to what the screen says about itself.</dd></div>
+      <div><dt>Zoom</dt><dd>400% zoom and large system text. Nothing gets cut off or slides out of view.</dd></div>
+      <div><dt>Forms</dt><dd>Labels, hints, errors. People can tell what went wrong and how to put it right.</dd></div>
+      <div><dt>Motion</dt><dd>Animation respects the system setting and settles within five seconds. On this page too.</dd></div>
+      <div><dt>Real people</dt><dd>A final run with those who use assistive technology every day.</dd></div>
+    </dl>
+  </div>
+</section>
+
+<section class="fab" id="factory" data-nav="ox">
+  <div class="band intro">
+    <h2>Software factory</h2>
+    <p class="sub">No magic here: five states of one screen and four gates between them. Scroll to start the belt.</p>
+  </div>
+  <div class="run" id="run"><div class="stage" id="stage">
+    <ol>
+      <li>
+        <h3 class="word">Brief</h3>
+        <div class="card c0" data-exhibit><p>We need doctor booking.</p><p>Simple enough for grandma.</p><p>On a phone.</p><p>In three steps.</p></div>
+        <div class="cap"><p>The task in the client’s own words. Before it hits the belt, we find out who needs it and how we’ll know it worked.</p><p class="who">Led by a human</p></div>
+      </li>
+      <li>
+        <h3 class="word">Frame</h3>
+        <div class="card c1" data-exhibit><span class="w t">Which doctor</span><span class="w s">Date</span><div><span class="w">Slot</span><span class="w">Slot</span><span class="w">Slot</span></div><span class="w g">Hint</span><span class="w b">Button</span></div>
+        <div class="cap"><p>An agent splits the brief into flows and builds a dozen wireframes. A designer keeps one.</p><p class="who">Built by an agent, picked by a human</p></div>
+      </li>
+      <li>
+        <h3 class="word">Draft</h3>
+        <div class="card c2" data-exhibit><b>✨ Smart Booking</b><small>Your health is our priority</small><div><i>09:00</i><i>09:15</i><i>09:30</i><i>09:45</i><i>10:00</i><i>10:15</i><i>10:30</i><i>10:45</i><i>11:00</i></div><em>Next</em></div>
+        <div class="cap"><p>Working code on live data. You can already click it, but it looks like every other app on earth.</p><p class="who">Written by an agent</p></div>
+      </li>
+      <li>
+        <h3 class="word">Edit</h3>
+        <div class="card c3" data-exhibit><b>See a doctor</b><small>Today, Tuesday</small><div><i>12:10 pm</i><i class="on">4:40 pm</i><i>6:00 pm</i></div><em>Book 4:40 pm</em><u style="top:17%;right:8%">17:1</u><u style="top:41%;right:6%">big target</u><u style="bottom:19%;left:6%">verb + time</u></div>
+        <div class="cap"><p>A designer cuts the excess, rewrites the copy and enlarges the targets. An auditor walks the screen with a screen reader.</p><p class="who">Decided by a human, double-checked by an agent</p></div>
+      </li>
+      <li>
+        <h3 class="word">Ship</h3>
+        <div class="card c4" data-exhibit><svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="40" fill="#3D0615"/><path d="M22 41l13 13 24-27" fill="none" stroke="#fff" stroke-width="9"/></svg><b>You’re booked</b><strong>4:40</strong><small>Today, room 12. We’ll remind you an hour before.</small></div>
+        <div class="cap"><p>The screen is live, its components are in the design system, and the agents have new rules to check. The next one goes faster.</p><p class="who">Signed off by a human</p></div>
+      </li>
+    </ol>
+    <div class="gate" aria-hidden="true"><span>layout</span></div><div class="gate" aria-hidden="true"><span>codegen</span></div><div class="gate" aria-hidden="true"><span>review</span></div><div class="gate" aria-hidden="true"><span>sign-off</span></div>
+    <div class="belt" id="belt" aria-hidden="true"></div>
+  </div></div>
+</section>
+
+<section class="proto" id="proto" data-nav="orange">
+  <div class="band intro">
+    <h2>A prototype answers one question</h2>
+    <p class="sub">People can discuss a picture for a week. A thing they can hold takes five minutes. Here are three to play with.</p>
+  </div>
+  <div class="toys">
+    <article class="toy t1">
+      <div class="play"><div class="dial" id="dial" role="slider" tabindex="0" aria-label="Room temperature" aria-valuemin="14" aria-valuemax="30" aria-valuenow="21" aria-valuetext="21 °C"><svg viewBox="-150 -150 300 300" aria-hidden="true"><g id="ticks"></g><g id="knob"><circle r="92"/><path d="M0-92a92 92 0 0 1 0 184z"/><circle class="dot" cy="-72" r="8"/></g></svg></div></div>
+      <h3 id="deg">21°</h3>
+      <p>Will people get this dial without a label? Turn it with a finger, a mouse or the arrow keys.</p>
+    </article>
+    <article class="toy t2">
+      <div class="play"><button type="button" class="hold" id="hold"><span id="holdt">Hold to delete</span></button></div>
+      <h3 id="holdh">Not deleted</h3>
+      <p>Can we live without an “Are you sure?” dialog? Hold the button for a second and a half.</p>
+    </article>
+    <article class="toy t3">
+      <div class="play"><div class="deck" id="deck" data-exhibit></div></div>
+      <div class="yn"><button type="button" class="btn line" id="no">Nix</button><button type="button" class="btn" id="yes">Keep</button></div>
+      <h3 id="tally">0 of 0</h3>
+      <p>Which option do people pick without thinking? Swipe the cards left or right.</p>
+    </article>
+  </div>
+</section>
+
+<section class="team" id="team" data-nav="pink">
+  <div class="band intro"><h2>Six designers and their agents</h2><p class="sub">An agent doesn’t replace a designer here. It gives the designer time to think.</p></div>
+  <ul id="faces">
+    <li class="blue"><div class="face"></div><div class="who2"><h3>Ana Heather</h3><p>Accessibility audits. An agent tabs through the product overnight. In the morning Ana works out where it got stuck.</p></div></li>
+    <li class="white"><div class="face"></div><div class="who2"><h3>Tim Sedge</h3><p>Vibe code audits. Keeps three agents that argue with each other and trusts only the fourth run.</p></div></li>
+    <li class="orange"><div class="face"></div><div class="who2"><h3>Lida Thyme</h3><p>Design systems. Writes rules that a new hire and a language model will read the same way.</p></div></li>
+    <li class="ox"><div class="face"></div><div class="who2"><h3>Gus Reed</h3><p>Prototypes. Gets from an idea to a link you can open on your phone in about one evening.</p></div></li>
+    <li class="pink"><div class="face"></div><div class="who2"><h3>Rita Mint</h3><p>User research. The agent transcribes the interview. Rita hears the pauses the transcript leaves out.</p></div></li>
+    <li class="blue"><div class="face"></div><div class="who2"><h3>Mark Clover</h3><p>Software factory. Makes sure the belt never runs faster than people can think.</p></div></li>
+  </ul>
+</section>
+
+<section class="split" data-nav="white" aria-label="How we split the work">
+  <div class="a"><h2>Agents</h2><ul><li>Try forty layout options</li><li>Build a screen from components</li><li>Find every button under 44 px</li><li>Transcribe ten interviews</li><li>Check every commit</li></ul></div>
+  <div class="h"><h2>People</h2><ul><li>Ask if we need this screen at all</li><li>Pick one option and explain why</li><li>Talk to the person who couldn’t tap</li><li>Notice that the copy hurts</li><li>Say “nix it”</li></ul></div>
+</section>
+
+<section class="end" id="contact" data-nav="blue">
+  <div class="band">
+    <h2 class="kinwrap" id="endh"><span class="vh">Show us a screen</span><span class="kin" aria-hidden="true">SHOW US</span><span class="kin" aria-hidden="true">A SCREEN</span></h2>
+    <div class="brief">
+      <div><p class="sub" id="chl">Pick what you need and we’ll draft the email for you.</p>
+        <div class="chips" id="chips" role="group" aria-labelledby="chl">
+          <button type="button" aria-pressed="true">a vibe code audit</button><button type="button" aria-pressed="false">an accessibility audit</button><button type="button" aria-pressed="false">a prototype</button><button type="button" aria-pressed="false">a software factory</button><button type="button" aria-pressed="false">a design system</button><button type="button" aria-pressed="false">user research</button><button type="button" aria-pressed="false">team training</button>
+        </div></div>
+      <div class="letter"><p id="letter"></p><button type="button" class="btn" id="copy">Copy the email</button><p id="copied" role="status">Send it to <a href="mailto:hello@nixdesign.example">hello@nixdesign.example</a></p></div>
+    </div>
+  </div>
+  <footer class="band">
+    <nav aria-label="Footer"><a href="#services">Services</a><a href="#vibe">Vibe code audits</a><a href="#access">Accessibility audits</a><a href="#factory">Software factory</a><a href="#proto">Prototypes</a><a href="#team">Team</a></nav>
+    <p>NIX Design is a fictional studio. Names, timelines and the email address are made up. The contrast is real: <button type="button" class="link" data-check aria-pressed="false">check it yourself</button>.</p>
+  </footer>
+</section>
+</main>
+
+<div id="over" aria-hidden="true" hidden></div>
+<div id="bar" role="status" hidden><p></p><button type="button" class="btn" id="off">Close the audit</button></div>
+<script src="main.js"></script>
+</body>
+</html>
