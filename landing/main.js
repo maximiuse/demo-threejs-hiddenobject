@@ -80,21 +80,23 @@ const start = () => {
 const hero = $('.hero'), inn = $('#heroin');
 const x = document.createElement('div'); x.className = 'xray'; x.setAttribute('aria-hidden', 'true'); x.inert = true;
 const footH = () => $('.foot', inn).offsetHeight;
-const hk = new Kinetic($$('.kin', inn), () => innerHeight - 76 - 24 - 24 - footH() - (innerWidth <= 900 ? $('.lead', inn).offsetHeight + 24 : 0));
+const hk = new Kinetic($$('.kin', inn), () => innerHeight - 84 - 24 - 24 - footH() - (innerWidth <= 900 ? $('.lead', inn).offsetHeight + 24 : 0));
 x.innerHTML = `<div class="in">${inn.innerHTML}</div>`;
-$$('a', x).forEach(a => a.removeAttribute('href')); $('.vh', x).remove(); $('#cr', x).removeAttribute('id');
+$$('a', x).forEach(a => a.removeAttribute('href')); $('.vh', x).remove(); $$('[id]', x).forEach(e => e.removeAttribute('id'));
 hero.append(x); hk.mirror = $$('.kin', x); hk.fit();
 const born = performance.now(), intro = !calm && document.visibilityState === 'visible' && scrollY < 200;
-const L = { x: innerWidth * .74, y: innerHeight * .36, r: 0 }, PINK = [255, 184, 217], OX = [61, 6, 21], cr = $('#cr', inn);
+const L = { x: innerWidth * .74, y: innerHeight * .36, r: 0 }, PAPER = [245, 245, 244], cr = $('#cr', inn), verdict = $('#verdict', inn);
+let tint = [13, 46, 48];
+const tell = c => { const r = ratio(c, PAPER); cr.textContent = num1(floor1(r)) + ':1'; verdict.textContent = 'headline contrast, ' + (r >= 4.5 ? 'passes' : r >= 3 ? 'large text only' : 'fails'); };
 let introDone = !intro, last = '';
 job(hero, now => {
   const age = (now - born) / 1000;
   let sq = 0;
   if (!introDone) {                                            // ink ramps from 1:1 up to working contrast
-    const t = clamp(age / 1.3, 0, 1), e = 1 - (1 - t) ** 3, ink = PINK.map((v, i) => mix(v, OX[i], e));
-    inn.style.setProperty('--hink', `rgb(${ink.map(Math.round)})`); cr.textContent = num1(ratio(ink, PINK)) + ':1';
+    const t = clamp(age / 1.3, 0, 1), e = 1 - (1 - t) ** 3, ink = PAPER.map((v, i) => mix(v, tint[i], e));
+    inn.style.setProperty('--hink', `rgb(${ink.map(Math.round)})`); tell(ink);
     sq = (1 - e) * .3;
-    if (t === 1) { introDone = true; inn.style.removeProperty('--hink'); cr.textContent = '10.6:1'; }
+    if (t === 1) { introDone = true; inn.style.setProperty('--hink', `rgb(${tint})`); }
   }
   const top = hero.getBoundingClientRect().top, R = clamp(Math.min(innerWidth, innerHeight) * .235, 82, 230);
   let tx = L.x, ty = L.y;
@@ -106,6 +108,13 @@ job(hero, now => {
   if (key === last) return; last = key;
   x.style.setProperty('--x', L.x + 'px'); x.style.setProperty('--y', L.y + 'px'); x.style.setProperty('--r', L.r + 'px');
   hk.draw(L.x, L.y - inn.querySelector('.top').offsetTop, 1, sq);
+});
+
+// The lens shows a copy of the hero, so keep its tray in step
+const mirrorTray = () => { const t = $('.tray', x); t.innerHTML = $('.tray', inn).innerHTML; $$('[id]', t).forEach(e => e.removeAttribute('id')); };
+$$('#inks button').forEach((b, i, all) => b.onclick = () => {
+  all.forEach(o => o.setAttribute('aria-pressed', o === b));
+  tint = b.style.getPropertyValue('--c').trim().match(/\w\w/g).map(v => parseInt(v, 16)); introDone = true; inn.style.setProperty('--hink', `rgb(${tint})`); tell(tint); mirrorTray();
 });
 
 /* Statement: words gain weight as you scroll */
@@ -125,7 +134,8 @@ const fitServ = () => serv.forEach(s => {
 });
 fitServ();
 if (!calm) job($('.serv'), () => serv.forEach(s => {
-  const b = s.el.getBoundingClientRect(), d = Math.abs(b.top + b.height / 2 - innerHeight * .5) / (innerHeight * .3);
+  const b = s.el.getBoundingClientRect(); s.el.parentNode.classList.toggle('near', s.hot || Math.abs(b.top + b.height / 2 - innerHeight * .5) < b.height * .62);
+  const d = Math.abs(b.top + b.height / 2 - innerHeight * .5) / (innerHeight * .3);
   const to = mix(Math.min(30, s.max), s.max, s.hot ? 1 : Math.exp(-d * d)), n = s.w + (to - s.w) * .14;
   if (Math.abs(n - s.w) > .05) { s.w = n; s.el.style.setProperty('--w', n.toFixed(1)); }
 }));
@@ -250,7 +260,7 @@ hold.onkeydown = e => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) p
 hold.onclick = () => { if (gone && !block) { gone = false; hold.classList.remove('gone'); ht.textContent = 'Hold to delete'; hh.textContent = 'Not deleted'; hh.style.setProperty('--w', 50); } block = false; };
 
 /* Prototype 3: swipe deck */
-const P = { p: '#FFB8D9', o: '#3D0615', b: '#1F2FFF', r: '#FF4A1C', w: '#fff' };
+const P = { p: '#F6B1CF', o: '#0D2E30', b: '#A3349B', r: '#FA5D1E', w: '#fff' };
 const ART = [
   `<rect width="210" height="280" fill="${P.b}"/><circle cx="105" cy="118" r="74" fill="${P.w}"/><path d="M105 44a74 74 0 0 1 0 148z" fill="${P.r}"/><rect x="24" y="222" width="162" height="34" rx="17" fill="${P.p}"/>`,
   `<rect width="210" height="280" fill="${P.w}"/><rect x="22" y="24" width="120" height="26" fill="${P.o}"/><rect x="22" y="58" width="166" height="26" fill="${P.o}"/><rect x="22" y="104" width="78" height="78" fill="${P.r}"/><rect x="110" y="104" width="78" height="78" fill="${P.p}"/><rect x="22" y="192" width="78" height="66" fill="${P.p}"/><rect x="110" y="192" width="78" height="66" fill="${P.b}"/>`,
@@ -291,23 +301,31 @@ const write = () => { const c = chips.filter(b => b.getAttribute('aria-pressed')
 chips.forEach(b => b.onclick = () => { b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true'); write(); }); write();
 $('#copy').onclick = async () => { try { await navigator.clipboard.writeText(letter.textContent); copied.textContent = 'Copied. Send it to hello@nixdesign.example'; } catch { getSelection().selectAllChildren(letter); copied.textContent = 'Couldn’t copy, so we selected the text for you. Send it to hello@nixdesign.example'; } };
 
-/* Header takes the colour pair of the section below it */
-const PAIR = { pink: ['--pink', '--ox'], blue: ['--blue', '--white'], white: ['--white', '--ox'], ox: ['--ox', '--pink'], orange: ['--orange', '--ox'] };
+/* Header menu and timeline */
+let auditing = false;
 const more = $('.more');
 more.onclick = e => { if (e.target.closest('a,button')) more.open = false; };
 addEventListener('pointerdown', e => { if (!more.contains(e.target)) more.open = false; });
 addEventListener('keydown', e => { if (e.key === 'Escape' && more.open) { more.open = false; $('summary', more).focus(); } });
-const secs = $$('[data-nav]'), nav = $('#nav'), links = $$('nav a', nav);
+const nav = $('#nav'), line = $('#line'), head = $('b', line), stops = $$('a', line), secs = $$('main > section[id]');
+const topOf = el => el.getBoundingClientRect().top + scrollY;
 const paint = () => {
-  let cur = secs[0]; for (const s of secs) if (s.getBoundingClientRect().top <= 34) cur = s;
-  const [b, i] = PAIR[cur.dataset.nav]; nav.style.setProperty('--nb', `var(${b})`); nav.style.setProperty('--ni', `var(${i})`);
+  let cur = secs[0]; for (const s of secs) if (s.getBoundingClientRect().top <= innerHeight * .35) cur = s;
   if (!calm) nav.style.setProperty('--rot', scrollY * .12 + 'deg');
-  links.forEach(a => a.classList.toggle('on', a.hash === '#' + cur.id));
+  $$('nav a', nav).forEach(a => a.classList.toggle('on', a.hash === '#' + cur.id));
+  // The playhead moves evenly between chapter labels, whatever the length of each chapter
+  const run = $('#run').getBoundingClientRect(), y = scrollY + innerHeight * .35, marks = [...stops.map(a => topOf($(a.hash))), topOf($('#contact'))];
+  const xs = [...stops.map(a => a.offsetLeft + a.offsetWidth / 2), line.offsetWidth - 22];
+  let k = 0; while (k < 3 && y >= marks[k + 1]) k++;
+  head.style.transform = `translateX(${mix(xs[k], xs[k + 1], clamp((y - marks[k]) / (marks[k + 1] - marks[k]), 0, 1))}px)`;
+  stops.forEach((a, i) => a.classList.toggle('on', i === k));
+  const pinned = !calm && run.top < innerHeight * .4 && run.bottom > innerHeight * .75;   // the factory has its own belt there
+  line.classList.toggle('show', y > marks[0] && y < marks[4] && !pinned && !auditing);
 };
 addEventListener('scroll', paint, { passive: true }); paint();
 
 /* Self-audit: measures the colours the browser actually renders */
-const over = $('#over'), bar = $('#bar'); let auditing = false;
+const over = $('#over'), bar = $('#bar');
 const rgb = s => (s.match(/[\d.]+/g) || []).map(Number);
 const ground = e => { for (; e; e = e.parentElement) { const c = rgb(getComputedStyle(e).backgroundColor); if (c.length === 3 || c[3] > .5) return c.slice(0, 3); } return [255, 255, 255]; };
 const audit = () => {
@@ -324,7 +342,7 @@ const audit = () => {
   over.innerHTML = out.join('');
   $('p', bar).innerHTML = `<b>${n} text elements checked.</b> Weakest contrast is ${num1(floor1(min))}:1, ${bad} below 4.5:1. Targets under 44 px: ${small} of ${tgt}. The demos, broken on purpose, don’t count.`;
 };
-const setAudit = v => { auditing = v; if (v) audit(); over.hidden = bar.hidden = !v; $$('[data-check]').forEach(b => b.setAttribute('aria-pressed', v)); };
+const setAudit = v => { auditing = v; if (v) audit(); over.hidden = bar.hidden = !v; $$('[data-check]').forEach(b => b.setAttribute('aria-pressed', v)); paint(); };
 $$('[data-check]').forEach(b => b.onclick = () => setAudit(!auditing));
 $('#off').onclick = () => { setAudit(false); $('.check').focus({ preventScroll: true }); };
 addEventListener('keydown', e => { if (e.key === 'Escape' && auditing) setAudit(false); });

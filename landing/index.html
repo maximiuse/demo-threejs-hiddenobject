@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>NIX Design</title>
-<meta name="claude:search" content="Landing page for NIX Design, a UI/UX studio of AI-enabled designers: accessibility audits, vibe code audits, a software factory, prototypes. Visitors move an x-ray lens over the headline, hunt for seven defects in a fake app, tune a contrast pair, play with prototypes and run a live contrast check of the page itself. Pink, cobalt and oxblood with huge variable type.">
+<meta name="claude:search" content="Landing page for NIX Design, a UI/UX studio of AI-enabled designers: accessibility audits, vibe code audits, a software factory, prototypes. Visitors move an x-ray lens over the headline, hunt for seven defects in a fake app, tune a contrast pair, play with prototypes and run a live contrast check of the page itself. Light grey ground, deep teal, yellow, lilac and orange rounded panels with huge variable type.">
 <meta name="description" content="A UI/UX studio where every designer runs their own AI agents. Accessibility audits, vibe code audits, a software factory and prototypes.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="preload" href="fonts/flex-latin.woff2" as="font" type="font/woff2" crossorigin>
@@ -29,7 +29,7 @@
 
 <main id="main">
 
-<section class="hero" id="top" data-nav="pink">
+<section class="hero" id="top">
   <div class="in" id="heroin">
     <div class="top">
       <h1 class="kinwrap"><span class="vh">We see through screens</span>
@@ -42,16 +42,21 @@
     <div class="foot">
       <a class="btn" href="#contact" data-n="56 px tall">Show us a screen</a>
       <a class="btn line" href="#vibe" data-n="56 px tall">Find seven defects</a>
-      <p data-n="p, 16 px">This headline has a contrast of <b id="cr">10.6:1</b>. WCAG asks for at least 4.5:1. Below that, some people simply can’t read you.</p>
+      <div class="tray" data-n="44 px targets">
+        <p id="tell"><b id="cr">13.2:1</b> <span id="verdict">headline contrast, passes</span></p>
+        <div class="inks" id="inks" role="group" aria-label="Headline colour">
+          <button type="button" aria-label="Deep teal" aria-pressed="true" style="--c:#0D2E30"><i></i></button><button type="button" aria-label="Plum" aria-pressed="false" style="--c:#A3349B"><i></i></button><button type="button" aria-label="Orange" aria-pressed="false" style="--c:#FA5D1E"><i></i></button><button type="button" aria-label="Lilac" aria-pressed="false" style="--c:#E4C3FF"><i></i></button>
+        </div>
+      </div>
     </div>
   </div>
 </section>
 
-<section class="state band" data-nav="pink" aria-label="About us">
+<section class="state band" aria-label="About us">
   <p id="wave">Our agents sketch options, write code and run checks faster than any of us. We decide which problem is worth solving, which answer makes sense to a person, and what gets nixed.</p>
 </section>
 
-<section class="serv band" id="services" data-nav="pink">
+<section class="serv band" id="services">
   <h2>What we do</h2>
   <ul>
     <li><h3>Accessibility audits</h3><p>We walk your product with a keyboard, a screen reader and heavy zoom. You get a list of barriers with ready-made fixes. <b>2 weeks</b></p></li>
@@ -64,7 +69,7 @@
   </ul>
 </section>
 
-<section class="vibe" id="vibe" data-nav="blue">
+<section class="vibe" id="vibe">
   <div class="band duo">
     <div class="txt">
       <h2>Nix seven defects</h2>
@@ -95,7 +100,7 @@
   </div>
 </section>
 
-<section class="lab" id="access" data-nav="white">
+<section class="lab" id="access">
   <div class="field" id="field" data-exhibit>
     <h2>Drag until you can read it</h2>
     <div class="num" id="num" aria-hidden="true">2.1</div>
@@ -123,7 +128,7 @@
   </div>
 </section>
 
-<section class="fab" id="factory" data-nav="ox">
+<section class="fab" id="factory">
   <div class="band intro">
     <h2>Software factory</h2>
     <p class="sub">No magic here: five states of one screen and four gates between them. Scroll to start the belt.</p>
@@ -152,7 +157,7 @@
       </li>
       <li>
         <h3 class="word">Ship</h3>
-        <div class="card c4" data-exhibit><svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="40" fill="#3D0615"/><path d="M22 41l13 13 24-27" fill="none" stroke="#fff" stroke-width="9"/></svg><b>You’re booked</b><strong>4:40</strong><small>Today, room 12. We’ll remind you an hour before.</small></div>
+        <div class="card c4" data-exhibit><svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="40" fill="#0D2E30"/><path d="M22 41l13 13 24-27" fill="none" stroke="#fff" stroke-width="9"/></svg><b>You’re booked</b><strong>4:40</strong><small>Today, room 12. We’ll remind you an hour before.</small></div>
         <div class="cap"><p>The screen is live, its components are in the design system, and the agents have new rules to check. The next one goes faster.</p><p class="who">Signed off by a human</p></div>
       </li>
     </ol>
@@ -161,7 +166,7 @@
   </div></div>
 </section>
 
-<section class="proto" id="proto" data-nav="orange">
+<section class="proto" id="proto">
   <div class="band intro">
     <h2>A prototype answers one question</h2>
     <p class="sub">People can discuss a picture for a week. A thing they can hold takes five minutes. Here are three to play with.</p>
@@ -186,24 +191,24 @@
   </div>
 </section>
 
-<section class="team" id="team" data-nav="pink">
+<section class="team" id="team">
   <div class="band intro"><h2>Six designers and their agents</h2><p class="sub">An agent doesn’t replace a designer here. It gives the designer time to think.</p></div>
   <ul id="faces">
-    <li class="blue"><div class="face"></div><div class="who2"><h3>Ana Heather</h3><p>Accessibility audits. An agent tabs through the product overnight. In the morning Ana works out where it got stuck.</p></div></li>
+    <li class="sky"><div class="face"></div><div class="who2"><h3>Ana Heather</h3><p>Accessibility audits. An agent tabs through the product overnight. In the morning Ana works out where it got stuck.</p></div></li>
     <li class="white"><div class="face"></div><div class="who2"><h3>Tim Sedge</h3><p>Vibe code audits. Keeps three agents that argue with each other and trusts only the fourth run.</p></div></li>
-    <li class="orange"><div class="face"></div><div class="who2"><h3>Lida Thyme</h3><p>Design systems. Writes rules that a new hire and a language model will read the same way.</p></div></li>
-    <li class="ox"><div class="face"></div><div class="who2"><h3>Gus Reed</h3><p>Prototypes. Gets from an idea to a link you can open on your phone in about one evening.</p></div></li>
+    <li class="lilac"><div class="face"></div><div class="who2"><h3>Lida Thyme</h3><p>Design systems. Writes rules that a new hire and a language model will read the same way.</p></div></li>
+    <li class="ink"><div class="face"></div><div class="who2"><h3>Gus Reed</h3><p>Prototypes. Gets from an idea to a link you can open on your phone in about one evening.</p></div></li>
     <li class="pink"><div class="face"></div><div class="who2"><h3>Rita Mint</h3><p>User research. The agent transcribes the interview. Rita hears the pauses the transcript leaves out.</p></div></li>
-    <li class="blue"><div class="face"></div><div class="who2"><h3>Mark Clover</h3><p>Software factory. Makes sure the belt never runs faster than people can think.</p></div></li>
+    <li class="yellow"><div class="face"></div><div class="who2"><h3>Mark Clover</h3><p>Software factory. Makes sure the belt never runs faster than people can think.</p></div></li>
   </ul>
 </section>
 
-<section class="split" data-nav="white" aria-label="How we split the work">
+<section class="split" aria-label="How we split the work">
   <div class="a"><h2>Agents</h2><ul><li>Try forty layout options</li><li>Build a screen from components</li><li>Find every button under 44 px</li><li>Transcribe ten interviews</li><li>Check every commit</li></ul></div>
   <div class="h"><h2>People</h2><ul><li>Ask if we need this screen at all</li><li>Pick one option and explain why</li><li>Talk to the person who couldn’t tap</li><li>Notice that the copy hurts</li><li>Say “nix it”</li></ul></div>
 </section>
 
-<section class="end" id="contact" data-nav="blue">
+<section class="end" id="contact">
   <div class="band">
     <h2 class="kinwrap" id="endh"><span class="vh">Show us a screen</span><span class="kin" aria-hidden="true">SHOW US</span><span class="kin" aria-hidden="true">A SCREEN</span></h2>
     <div class="brief">
@@ -221,6 +226,7 @@
 </section>
 </main>
 
+<nav id="line" aria-label="Chapters"><a href="#services">Services</a><i></i><i></i><i></i><a href="#vibe">Audit</a><i></i><i></i><i></i><a href="#factory">Build</a><i></i><i></i><i></i><a href="#team">People</a><b></b></nav>
 <div id="over" aria-hidden="true" hidden></div>
 <div id="bar" role="status" hidden><p></p><button type="button" class="btn" id="off">Close the audit</button></div>
 <script src="main.js"></script>
