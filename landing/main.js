@@ -9,62 +9,40 @@ const lum = c => { const [r, g, b] = c.map(v => (v /= 255) <= .04045 ? v / 12.92
 const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); };
 const floor1 = n => Math.floor(n * 10 + 1e-6) / 10;          // 4.49 must not be shown as 4.5
 
-/* Kinetic type: each row always fills its width, letters near the pointer grow wider */
-const STOPS = [25, 50, 75, 100, 125, 151];
-const axes = w => `"wdth" ${w.toFixed(1)},"wght" 1000,"opsz" 144,"YOPQ" ${mix(82, 45, clamp((w - 25) / 90, 0, 1)).toFixed(0)}`;
-const glyphs = {};
-function measure(ch) {
-  if (glyphs[ch]) return glyphs[ch];
-  const s = document.createElement('span');
-  s.style.cssText = 'position:absolute;visibility:hidden;white-space:nowrap;font:1000 200px Flex';
-  s.textContent = ch; document.body.append(s);
-  const m = STOPS.map(w => { s.style.fontVariationSettings = axes(w); return s.getBoundingClientRect().width / 200; });
-  s.remove(); return glyphs[ch] = m;
-}
-const widthFor = (m, adv) => {                                // advance in em -> wdth axis value
-  for (let i = 1; i < 6; i++) if (adv <= m[i]) return mix(STOPS[i - 1], STOPS[i], clamp((adv - m[i - 1]) / (m[i] - m[i - 1] || 1), 0, 1));
-  return 151;
-};
+/* Kinetic type: letters near the pointer gain weight, their neighbours make room */
+const probe = document.createElement('span');
+probe.style.cssText = 'position:absolute;visibility:hidden;white-space:pre;font:560 200px Outfit;letter-spacing:0';
+const em = t => { probe.textContent = t; document.body.append(probe); const w = probe.getBoundingClientRect().width / 200; probe.remove(); return w; };
+const LINE = .86, BASE = 560;
 class Kinetic {
   constructor(rows, avail) {
     this.avail = avail; this.mirror = null;
     this.rows = rows.map(el => {
-      const t = el.textContent; el.textContent = '';
-      return { el, l: [...t].map(c => { const ch = c === ' ' ? '\u00a0' : c; const i = document.createElement('i'); i.textContent = ch; el.append(i); return { i, m: measure(ch) }; }) };
+      const t = el.textContent, chars = [...t]; el.textContent = '';
+      const l = chars.map((c, k) => {
+        const i = document.createElement('i'); i.textContent = c === ' ' ? '\u00a0' : c;
+        // Letters sit in separate boxes, so put the kerning and tight tracking back by hand
+        if (k) i.style.setProperty('--k', (em(chars[k - 1] + c) - em(chars[k - 1]) - em(c) - .035).toFixed(4) + 'em');
+        el.append(i); return { i, v: 0 };
+      });
+      return { el, l, em: em(t) - .035 * (chars.length - 1) };
     });
     this.fit();
   }
   fit() {
-    const h = this.avail() / .765;
-    for (const r of this.rows) {
-      r.w = r.el.clientWidth; r.x = r.el.getBoundingClientRect().left;
-      const s = k => r.l.reduce((a, g) => a + g.m[k], 0);
-      r.lo = r.w / (s(5) * .93); r.hi = Math.max(r.lo, r.w / (s(0) * 1.1)); r.fs = 0;
-    }
-    // Share the height: rows that hit their limit stop, the rest take what is left
-    let free = [...this.rows], left = h;
-    while (free.length) {
-      const t = left / free.length, stuck = free.filter(r => t < r.lo || t > r.hi);
-      (stuck.length ? stuck : free).forEach(r => { r.fs = clamp(t, r.lo, r.hi); left -= r.fs; });
-      free = stuck.length ? free.filter(r => !r.fs) : [];
-    }
-    this.fs = this.rows.map(r => r.fs.toFixed(1)).join();
-    this.rows.forEach((r, i) => { for (const el of [r.el, this.mirror?.[i]]) el?.style.setProperty('--fs', r.fs + 'px'); });
-    this.rows.forEach(r => { r.y = r.el.offsetTop + r.fs * .355; });
+    const w = this.rows[0].el.clientWidth, n = this.rows.length;
+    const wide = w / (Math.max(...this.rows.map(r => r.em)) * 1.07);
+    // Prefer to fit the height, but on short phones let the page grow before the headline shrinks
+    this.fs = Math.min(wide, Math.max(this.avail() / (n * LINE), innerWidth <= 900 ? wide * .8 : 0));
+    this.rows.forEach((r, i) => { for (const el of [r.el, this.mirror?.[i]]) el?.style.setProperty('--fs', this.fs + 'px'); });
+    this.rows.forEach(r => { r.y = r.el.offsetTop + this.fs * LINE / 2; r.l.forEach(g => { g.x = g.i.getBoundingClientRect().left + g.i.offsetWidth / 2; }); });
   }
-  draw(px, py, amp = 1, squeeze = 0) {
-    this.rows.forEach((r, ri) => {
-      const W = r.w / r.fs * (1 - squeeze), near = Math.exp(-(((py - r.y) / (r.fs * .9)) ** 2)) * amp;
-      let x = r.x;
-      const want = r.l.map(g => { const c = x + g.m[2] * r.fs * .5; x += r.w / r.l.length; return g.m[2] * (1 + 2.1 * near * Math.exp(-(((px - c) / (r.w * .17)) ** 2))); });
-      let a = 0, b = 6;
-      for (let k = 0; k < 18; k++) { const q = (a + b) / 2; r.l.reduce((s, g, i) => s + clamp(want[i] * q, g.m[0], g.m[5]), 0) < W ? a = q : b = q; }
-      r.l.forEach((g, i) => {
-        const w = widthFor(g.m, clamp(want[i] * a, g.m[0], g.m[5])), v = axes(w);
-        if (g.v === v) return; g.v = v; g.i.style.fontVariationSettings = v;
-        const m = this.mirror?.[ri].children[i]; if (m) { m.style.fontVariationSettings = v; m.dataset.w = Math.round(w); }
-      });
-    });
+  draw(px, py, base = BASE) {
+    this.rows.forEach((r, ri) => r.l.forEach((g, i) => {
+      const d = Math.hypot(px - g.x, (py - r.y) * 1.15) / (this.fs * 1.05), v = Math.round(mix(base, 900, Math.exp(-d * d)));
+      if (g.v === v) return; g.v = v; g.i.style.fontWeight = v;
+      const m = this.mirror?.[ri].children[i]; if (m) { m.style.fontWeight = v; m.dataset.w = v; }
+    }));
   }
 }
 
@@ -95,7 +73,7 @@ job(hero, now => {
   if (!introDone) {                                            // ink ramps from 1:1 up to working contrast
     const t = clamp(age / 1.3, 0, 1), e = 1 - (1 - t) ** 3, ink = PAPER.map((v, i) => mix(v, tint[i], e));
     inn.style.setProperty('--hink', `rgb(${ink.map(Math.round)})`); tell(ink);
-    sq = (1 - e) * .3;
+    sq = 1 - e;
     if (t === 1) { introDone = true; inn.style.setProperty('--hink', `rgb(${tint})`); }
   }
   const top = hero.getBoundingClientRect().top, R = clamp(Math.min(innerWidth, innerHeight) * .235, 82, 230);
@@ -107,7 +85,7 @@ job(hero, now => {
   const key = `${L.x.toFixed(1)} ${L.y.toFixed(1)} ${L.r.toFixed(1)} ${sq} ${hk.fs}`;
   if (key === last) return; last = key;
   x.style.setProperty('--x', L.x + 'px'); x.style.setProperty('--y', L.y + 'px'); x.style.setProperty('--r', L.r + 'px');
-  hk.draw(L.x, L.y - inn.querySelector('.top').offsetTop, 1, sq);
+  hk.draw(L.x, L.y, mix(BASE, 200, sq));
 });
 
 // The lens shows a copy of the hero, so keep its tray in step
@@ -124,20 +102,15 @@ const ws = $$('span', wave); let wn = -1;
 if (calm) ws.forEach(s => s.classList.add('on'));
 else job(wave, () => { const b = wave.getBoundingClientRect(), n = Math.round(clamp((innerHeight * .82 - b.top) / (b.height + innerHeight * .22), 0, 1) * ws.length); if (n !== wn) { wn = n; ws.forEach((s, i) => s.classList.toggle('on', i < n)); } });
 
-/* Services: a row widens at mid-screen or under the pointer */
-const serv = $$('.serv h3').map(el => ({ el, w: 34, max: 120, hot: false }));
+/* Services: a row gains weight and colour at mid-screen or under the pointer */
+const serv = $$('.serv h3').map(el => ({ el, w: 450, hot: false }));
 serv.forEach(s => { s.el.parentNode.onpointerenter = () => s.hot = true; s.el.parentNode.onpointerleave = () => s.hot = false; });
-const fitServ = () => serv.forEach(s => {
-  const room = s.el.clientWidth; let a = 25, b = 135;
-  for (let i = 0; i < 8; i++) { const m = (a + b) / 2; s.el.style.setProperty('--w', m); s.el.scrollWidth <= room ? a = m : b = m; }
-  s.max = a; s.el.style.setProperty('--w', calm ? Math.min(a, 70) : s.w);
-});
-fitServ();
-if (!calm) job($('.serv'), () => serv.forEach(s => {
-  const b = s.el.getBoundingClientRect(); s.el.parentNode.classList.toggle('near', s.hot || Math.abs(b.top + b.height / 2 - innerHeight * .5) < b.height * .62);
-  const d = Math.abs(b.top + b.height / 2 - innerHeight * .5) / (innerHeight * .3);
-  const to = mix(Math.min(30, s.max), s.max, s.hot ? 1 : Math.exp(-d * d)), n = s.w + (to - s.w) * .14;
-  if (Math.abs(n - s.w) > .05) { s.w = n; s.el.style.setProperty('--w', n.toFixed(1)); }
+if (calm) serv.forEach(s => s.el.style.setProperty('--wt', 600));
+else job($('.serv'), () => serv.forEach(s => {
+  const b = s.el.getBoundingClientRect(), d = Math.abs(b.top + b.height / 2 - innerHeight * .5) / (innerHeight * .22);
+  s.el.parentNode.classList.toggle('near', s.hot || Math.abs(b.top + b.height / 2 - innerHeight * .5) < s.el.parentNode.offsetHeight * .58);
+  const n = s.w + (mix(450, 700, s.hot ? 1 : Math.exp(-d * d)) - s.w) * .14;
+  if (Math.abs(n - s.w) > .3) { s.w = n; s.el.style.setProperty('--wt', Math.round(n)); }
 }));
 
 /* The lens opens up into the vibe code section */
@@ -160,7 +133,7 @@ const BUGS = [
 const mock = $('#mock'), log = $('#log'), say = $('#say'), found = $('#found'); let got = [];
 const drawLog = () => {
   log.innerHTML = BUGS.map((_, i) => i < got.length ? `<li><b>${BUGS[got[i]][0]}</b>${BUGS[got[i]][1]}</li>` : '<li class="no"><b>Not found yet</b></li>').join('');
-  found.textContent = got.length; found.style.setProperty('--w', 25 + got.length * 18); mock.classList.toggle('done', got.length === 7);
+  found.textContent = got.length; mock.classList.toggle('done', got.length === 7);
 };
 const hit = el => { const n = +el.dataset.b; if (got.includes(n)) return; got.push(n); el.classList.add('fixed'); el.setAttribute('aria-label', 'Fixed: ' + BUGS[n][0].toLowerCase()); };
 const names = $$('.bug', mock).map(b => [b, b.getAttribute('aria-label')]);
@@ -181,7 +154,7 @@ const pairOf = (t = +lt.value) => [hsl(+hu.value, .92, t / 100), hsl(+hu.value, 
 const drawLab = () => {
   const [ink, bg] = pairOf(), r = ratio(ink, bg), s = clamp(Math.log(r) / Math.log(21), 0, 1);
   field.style.setProperty('--fi', hex(ink)); field.style.setProperty('--fb', hex(bg));
-  num.textContent = num1(floor1(r)) + ':1'; num.style.setProperty('--w', mix(42, r >= 9.95 ? 76 : 98, s)); num.style.setProperty('--h', mix(200, 1000, s));
+  num.textContent = num1(floor1(r)) + ':1'; num.style.setProperty('--wt', Math.round(mix(150, 850, s)));
   [3, 4.5, 7].forEach((n, i) => { const ok = r >= n; lis[i].className = ok ? 'ok' : ''; $('span', lis[i]).textContent = ok ? 'pass' : 'fail'; });
   $('#pair').textContent = `${hex(ink)} on ${hex(bg)}`;
 };
@@ -208,10 +181,8 @@ const fitFab = () => {
   F = { W, C, S, T, left: (W - C) / 2, pad: parseFloat(getComputedStyle(words[0]).paddingLeft) };
   run.style.setProperty('--len', `${innerHeight + T * (W < 700 ? 1.15 : .8)}px`);
   words.forEach(w => {
-    const room = W - 2 * F.pad, len = w.textContent.length; let fs = innerHeight * .4 / .72; w.style.setProperty('--fs', fs + 'px');
-    const wide = v => { w.style.setProperty('--w', v); const r = document.createRange(); r.selectNodeContents(w); return r.getBoundingClientRect().width; };
-    const m = wide(25); if (m > room) { fs *= room / m; w.style.setProperty('--fs', fs + 'px'); }
-    let a = 25, b = 151; for (let i = 0; i < 9; i++) { const q = (a + b) / 2; wide(q) <= room ? a = q : b = q; } wide(a);
+    w.style.setProperty('--fs', '100px'); const r = document.createRange(); r.selectNodeContents(w);
+    const fs = Math.min(innerHeight * .4 / .72, 94 * (W - 2 * F.pad) / r.getBoundingClientRect().width); w.style.setProperty('--fs', fs + 'px');
     w.style.top = Math.max(76, 76 + innerHeight * .26 + C * .3 - fs * .72) + 'px';
   });
   belt.innerHTML = '<i></i>'.repeat(Math.ceil((W + 120) / 42) + 1); fkey = -1;
@@ -239,7 +210,7 @@ ticks.innerHTML = Array.from({ length: 33 }, (_, i) => `<line y1="-112" y2="-${i
 const setDial = v => {
   val = clamp(Math.round(v * 2) / 2, 14, 30); const p = (val - 14) / 16;
   $('#knob').style.transform = `rotate(${-135 + p * 270}deg)`; [...ticks.children].forEach((t, i) => t.classList.toggle('on', i === Math.round(p * 32)));
-  deg.textContent = num1(val, val % 1 ? 1 : 0) + '°'; deg.style.setProperty('--w', mix(25, 140, p)); dial.setAttribute('aria-valuenow', val); dial.setAttribute('aria-valuetext', num1(val, val % 1 ? 1 : 0) + ' °C');
+  deg.textContent = num1(val, val % 1 ? 1 : 0) + '°'; deg.style.setProperty('--wt', Math.round(mix(250, 850, p))); dial.setAttribute('aria-valuenow', val); dial.setAttribute('aria-valuetext', num1(val, val % 1 ? 1 : 0) + ' °C');
 };
 const ang = e => { const b = dial.getBoundingClientRect(); return Math.atan2(e.clientX - b.left - b.width / 2, -(e.clientY - b.top - b.height / 2)) * 180 / Math.PI; };
 let grab = null, raw = 21;
@@ -251,13 +222,13 @@ setDial(21);
 
 /* Prototype 2: hold to delete */
 const hold = $('#hold'), ht = $('#holdt'), hh = $('#holdh'); let hp = 0, down = false, gone = false, hr = 0, block = false;
-const hstep = () => { let t0 = performance.now(); cancelAnimationFrame(hr); const f = n => { const dt = n - t0; t0 = n; hp = clamp(hp + (down ? dt / 1500 : -dt / 350), 0, 1); hold.style.setProperty('--p', gone ? 0 : hp); hh.style.setProperty('--w', gone ? 60 : mix(50, 25, hp));
+const hstep = () => { let t0 = performance.now(); cancelAnimationFrame(hr); const f = n => { const dt = n - t0; t0 = n; hp = clamp(hp + (down ? dt / 1500 : -dt / 350), 0, 1); hold.style.setProperty('--p', gone ? 0 : hp); hh.style.setProperty('--wt', gone ? 600 : Math.round(mix(600, 200, hp)));
   if (hp >= 1 && !gone) { gone = true; down = false; hp = 0; block = true; hold.style.setProperty('--p', 0); hold.classList.add('gone'); ht.textContent = 'Bring it back'; hh.textContent = 'Deleted'; return; }
   if (down || hp > 0) hr = requestAnimationFrame(f); }; hr = requestAnimationFrame(f); };
 const press = () => { block = false; if (!gone) { down = true; hstep(); } }, lift = () => { if (down) { down = false; hstep(); } };
 hold.onpointerdown = press; hold.onpointerup = hold.onpointerleave = hold.onpointercancel = lift; hold.oncontextmenu = e => e.preventDefault();
 hold.onkeydown = e => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) press(); }; hold.onkeyup = e => { if (e.key === ' ' || e.key === 'Enter') lift(); }; hold.onblur = lift;
-hold.onclick = () => { if (gone && !block) { gone = false; hold.classList.remove('gone'); ht.textContent = 'Hold to delete'; hh.textContent = 'Not deleted'; hh.style.setProperty('--w', 50); } block = false; };
+hold.onclick = () => { if (gone && !block) { gone = false; hold.classList.remove('gone'); ht.textContent = 'Hold to delete'; hh.textContent = 'Not deleted'; hh.style.setProperty('--wt', 600); } block = false; };
 
 /* Prototype 3: swipe deck */
 const P = { p: '#F6B1CF', o: '#0D2E30', b: '#A3349B', r: '#FA5D1E', w: '#fff' };
@@ -270,7 +241,7 @@ const deck = $('#deck'), tally = $('#tally'); let yes = 0, all = 0;
 deck.innerHTML = ART.map(a => `<div><svg viewBox="0 0 210 280" aria-hidden="true">${a}</svg></div>`).join('');
 const lay = () => [...deck.children].reverse().forEach((c, i) => { c.style.transition = calm ? 'none' : 'transform .5s var(--ease)'; c.style.transform = `translateY(${i * 9}px) rotate(${[0, 4, -5, 7][i]}deg) scale(${1 - i * .03})`; });
 let flying = false;
-const fling = dir => { if (flying) return; flying = true; const c = deck.lastElementChild; all++; if (dir > 0) yes++; tally.textContent = `${yes} of ${all}`; tally.style.setProperty('--w', 40 + 70 * yes / all); c.style.transition = calm ? 'none' : 'transform .32s ease-in'; c.style.transform = `translate(${dir * 130}%,-6%) rotate(${dir * 24}deg)`; setTimeout(() => { deck.prepend(c); flying = false; lay(); }, calm ? 0 : 330); };
+const fling = dir => { if (flying) return; flying = true; const c = deck.lastElementChild; all++; if (dir > 0) yes++; tally.textContent = `${yes} of ${all}`; tally.style.setProperty('--wt', Math.round(400 + 400 * yes / all)); c.style.transition = calm ? 'none' : 'transform .32s ease-in'; c.style.transform = `translate(${dir * 130}%,-6%) rotate(${dir * 24}deg)`; setTimeout(() => { deck.prepend(c); flying = false; lay(); }, calm ? 0 : 330); };
 let sw = null;
 deck.onpointerdown = e => { if (flying) return; deck.setPointerCapture(e.pointerId); sw = { x: e.clientX, d: 0 }; };
 deck.onpointermove = e => { if (!sw) return; sw.d = e.clientX - sw.x; const c = deck.lastElementChild; c.style.transition = 'none'; c.style.transform = `translateX(${sw.d}px) rotate(${sw.d * .09}deg)`; };
@@ -294,8 +265,8 @@ job($('#faces'), () => { const bs = fe.map(f => f.el.getBoundingClientRect()); f
 }); });
 
 /* Contact */
-const endh = $('#endh'), ek = new Kinetic($$('.kin', endh), () => innerHeight * .62), E1 = { x: innerWidth * .3, y: 0 }; let el2 = '';
-job(endh, () => { const b = endh.getBoundingClientRect(); E1.x += (mouse.x - E1.x) * (calm ? 1 : .12); E1.y += (mouse.y - b.top - E1.y) * (calm ? 1 : .12); const k = E1.x.toFixed(0) + ' ' + E1.y.toFixed(0) + ek.fs; if (k !== el2) { el2 = k; ek.draw(E1.x, E1.y + endh.offsetTop, .9); } });
+const endh = $('#endh'), ek = new Kinetic($$('.kin', endh), () => innerHeight * .54), E1 = { x: innerWidth * .3, y: 0 }; let el2 = '';
+job(endh, () => { const b = endh.getBoundingClientRect(); E1.x += (mouse.x - E1.x) * (calm ? 1 : .12); E1.y += (mouse.y - b.top - E1.y) * (calm ? 1 : .12); const k = E1.x.toFixed(0) + ' ' + E1.y.toFixed(0) + ek.fs; if (k !== el2) { el2 = k; ek.draw(E1.x, E1.y + endh.offsetTop); } });
 const chips = $$('#chips button'), letter = $('#letter'), copied = $('#copied'), hint = copied.innerHTML;
 const write = () => { const c = chips.filter(b => b.getAttribute('aria-pressed') === 'true').map(b => b.textContent), l = c.length > 1 ? c.slice(0, -1).join(', ') + ' and ' + c.at(-1) : c[0]; letter.textContent = `Hi NIX! ${l ? `We need ${l}.` : 'We’re not sure what we need yet.'} Here’s a link to the screen that worries us. When could you take a look?`; copied.innerHTML = hint; };
 chips.forEach(b => b.onclick = () => { b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true'); write(); }); write();
@@ -349,11 +320,11 @@ addEventListener('keydown', e => { if (e.key === 'Escape' && auditing) setAudit(
 
 /* Resize. Phone browsers change height as the address bar hides, so small height changes are ignored */
 let rw = innerWidth, rh = innerHeight, rt;
-addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { if (rw === innerWidth && Math.abs(rh - innerHeight) < 130) return; rw = innerWidth; rh = innerHeight; hk.fit(); ek.fit(); fitServ(); fitFab(); last = el2 = ''; paint(); if (auditing) audit(); }, 120); });
+addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { if (rw === innerWidth && Math.abs(rh - innerHeight) < 130) return; rw = innerWidth; rh = innerHeight; hk.fit(); ek.fit(); fitFab(); last = el2 = ''; paint(); if (auditing) audit(); }, 120); });
 
 const loop = n => { for (const j of jobs) if (j.on) j.fn(n); requestAnimationFrame(loop); };
 requestAnimationFrame(loop);
 };
 const F1 = document.fonts;
-Promise.race([Promise.all([F1.load('1000 40px Flex', 'NIX')]), new Promise(r => setTimeout(r, 3000))]).then(start, start);
+Promise.race([Promise.all([F1.load('560 40px Outfit', 'NIX')]), new Promise(r => setTimeout(r, 3000))]).then(start, start);
 }
