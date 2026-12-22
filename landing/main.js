@@ -55,19 +55,30 @@ addEventListener('pointerdown', e => { mouse.x = e.clientX; mouse.y = e.clientY;
 
 const start = () => {
 /* Hero and lens */
-const hero = $('.hero'), inn = $('#heroin');
+const hero = $('.hero'), inn = $('#heroin'); let last = '';
 const x = document.createElement('div'); x.className = 'xray'; x.setAttribute('aria-hidden', 'true'); x.inert = true;
 const footH = () => $('.foot', inn).offsetHeight;
 const hk = new Kinetic($$('.kin', inn), () => innerHeight - 84 - 24 - 24 - footH() - (innerWidth <= 900 ? $('.lead', inn).offsetHeight + 24 : 0));
 x.innerHTML = `<div class="in">${inn.innerHTML}</div>`;
 $$('a', x).forEach(a => a.removeAttribute('href')); $('.vh', x).remove(); $$('[id]', x).forEach(e => e.removeAttribute('id'));
-hero.append(x); hk.mirror = $$('.kin', x); hk.fit();
+hero.append(x); hk.fit();
+/* Glass lens where WebGL works, the flat DOM copy everywhere else */
+let glass = null, scene = null, slow = 0, frames = 0, lastFrame = 0, tilt = [0, 0];
+const flat = () => { glass?.canvas.remove(); glass = null; hero.classList.remove('glass'); hk.mirror = $$('.kin', x); hk.rows.forEach(r => r.l.forEach(g => { g.v = 0; })); hk.fit(); last = ''; };
+const density = () => Math.min(devicePixelRatio || 1, 2);
+let sharp = density();
+try {
+  const c = document.createElement('canvas'); c.className = 'orb'; c.setAttribute('aria-hidden', 'true');
+  glass = new Glass(c); hero.append(c); hero.classList.add('glass'); scene = new HeroLens(hero, inn, hk);
+  c.addEventListener('webglcontextlost', e => { e.preventDefault(); flat(); });
+} catch { glass = null; hk.mirror = $$('.kin', x); hk.fit(); }
 const born = performance.now(), intro = !calm && document.visibilityState === 'visible' && scrollY < 200;
 const L = { x: innerWidth * .74, y: innerHeight * .36, r: 0 }, PAPER = [245, 245, 244], cr = $('#cr', inn), verdict = $('#verdict', inn);
 let tint = [13, 46, 48];
 const tell = c => { const r = ratio(c, PAPER); cr.textContent = num1(floor1(r)) + ':1'; verdict.textContent = 'headline contrast, ' + (r >= 4.5 ? 'passes' : r >= 3 ? 'large text only' : 'fails'); };
-let introDone = !intro, last = '';
+let introDone = !intro;
 job(hero, now => {
+  if (document.documentElement.classList.contains('vibed')) return;
   const age = (now - born) / 1000;
   let sq = 0;
   if (!introDone) {                                            // ink ramps from 1:1 up to working contrast
@@ -83,13 +94,21 @@ job(hero, now => {
   const k = calm ? 1 : .13;
   L.x += (tx - L.x) * k; L.y += (ty - L.y) * k; L.r += ((!intro || age > .7 ? R : 0) - L.r) * (calm ? 1 : .09);
   const key = `${L.x.toFixed(1)} ${L.y.toFixed(1)} ${L.r.toFixed(1)} ${sq} ${hk.fs}`;
-  if (key === last) return; last = key;
-  x.style.setProperty('--x', L.x + 'px'); x.style.setProperty('--y', L.y + 'px'); x.style.setProperty('--r', L.r + 'px');
+  const vx = L.x - (L.px ?? L.x), vy = L.y - (L.py ?? L.y); L.px = L.x; L.py = L.y;
+  tilt = tilt.map((v, i) => mix(v, clamp([vx, vy][i] / 14, -1, 1), .15));
+  if (key === last && Math.hypot(...tilt) < .004) { lastFrame = 0; return; } last = key;
   hk.draw(L.x, L.y, mix(BASE, 200, sq));
+  if (!glass) { x.style.setProperty('--x', L.x + 'px'); x.style.setProperty('--y', L.y + 'px'); x.style.setProperty('--r', L.r + 'px'); return; }
+  // If drawing can't keep up, first drop the resolution, then go back to the flat lens
+  if (lastFrame && now - lastFrame < 400 && ++frames > 12) { slow = mix(slow, now - lastFrame, .06); if (slow > 45 && frames > 70) { frames = 0; slow = 0; if (sharp > 1) sharp = 1; else { flat(); return; } } }
+  lastFrame = now;
+  const half = R * Glass.SPAN / 2; glass.size(R, sharp);
+  glass.canvas.style.transform = `translate(${L.x - half}px,${L.y - half}px) scale(${Math.max(L.r / R, .001)})`;
+  glass.draw(c => scene.paint(c, L.x, L.y, half), { tilt });
 });
 
 // The lens shows a copy of the hero, so keep its tray in step
-const mirrorTray = () => { const t = $('.tray', x); t.innerHTML = $('.tray', inn).innerHTML; $$('[id]', t).forEach(e => e.removeAttribute('id')); };
+const mirrorTray = () => { scene?.measure(); last = ''; const t = $('.tray', x); t.innerHTML = $('.tray', inn).innerHTML; $$('[id]', t).forEach(e => e.removeAttribute('id')); };
 $$('#inks button').forEach((b, i, all) => b.onclick = () => {
   all.forEach(o => o.setAttribute('aria-pressed', o === b));
   tint = b.style.getPropertyValue('--c').trim().match(/\w\w/g).map(v => parseInt(v, 16)); introDone = true; inn.style.setProperty('--hink', `rgb(${tint})`); tell(tint); mirrorTray();
@@ -248,20 +267,12 @@ deck.onpointermove = e => { if (!sw) return; sw.d = e.clientX - sw.x; const c = 
 deck.onpointerup = () => { if (!sw) return; const d = sw.d; sw = null; Math.abs(d) > 60 ? fling(Math.sign(d)) : lay(); }; deck.onpointercancel = () => { sw = null; lay(); };
 $('#yes').onclick = () => fling(1); $('#no').onclick = () => fling(-1); lay();
 
-/* Portraits: the eyes follow the pointer */
-const eyes = (y = 150, c = P.o) => `<g class="ey"><circle cx="116" cy="${y}" r="20" fill="#fff"/><circle cx="184" cy="${y}" r="20" fill="#fff"/><g class="pu" fill="${c}"><circle cx="116" cy="${y}" r="10"/><circle cx="184" cy="${y}" r="10"/></g></g>`;
-const body = c => `<path d="M14 300a136 78 0 0 1 272 0z" fill="${c}"/>`, neck = c => `<rect x="118" y="200" width="64" height="66" rx="30" fill="${c}"/>`;
-const FACES = [
-  `<path d="M50 150a100 100 0 0 1 200 0v92H50z" fill="${P.o}"/>${body(P.w)}<g class="hd">${neck(P.p)}<circle cx="150" cy="150" r="84" fill="${P.p}"/><path d="M66 150a84 84 0 0 1 168 0q-6-34-40-36-60 6-128 36z" fill="${P.o}" stroke="${P.o}" stroke-width="4"/>${eyes(158)}<path d="M150 160a12 14 0 0 1 0 28z" fill="${P.r}"/><path d="M126 200a24 18 0 0 0 48 0z" fill="${P.r}"/></g>`,
-  `${body(P.b)}<g class="hd">${neck(P.r)}<circle cx="68" cy="156" r="17" fill="${P.r}"/><circle cx="232" cy="156" r="17" fill="${P.r}"/><rect x="70" y="60" width="160" height="176" rx="44" fill="${P.r}"/><path d="M70 176h160v14a80 76 0 0 1-160 0z" fill="${P.o}"/><path d="M62 104V62q0-34 36-34h112q30 0 30 34v42l-26-22H88z" fill="${P.o}"/>${eyes(142)}<g fill="none" stroke="${P.o}" stroke-width="7"><circle cx="116" cy="142" r="29"/><circle cx="184" cy="142" r="29"/><path d="M145 138h10"/></g><path d="M150 152a12 14 0 0 1 0 28z" fill="${P.p}"/><rect x="124" y="200" width="52" height="13" rx="6.5" fill="#fff"/></g>`,
-  `${body(P.o)}<g class="hd"><circle cx="150" cy="36" r="34" fill="${P.b}"/>${neck(P.w)}<rect x="78" y="58" width="144" height="190" rx="72" fill="#fff"/><path d="M70 138a80 84 0 0 1 160 0q-40-4-80-42-40 38-80 42z" fill="${P.b}"/><g class="ey"><circle cx="116" cy="158" r="20" fill="${P.p}"/><circle cx="184" cy="158" r="20" fill="${P.p}"/><g class="pu" fill="${P.o}"><circle cx="116" cy="158" r="10"/><circle cx="184" cy="158" r="10"/></g></g><path d="M150 166a11 14 0 0 1 0 28z" fill="${P.r}"/><path d="M130 212h40" stroke="${P.o}" stroke-width="8" stroke-linecap="round"/><circle cx="72" cy="196" r="13" fill="${P.p}"/><circle cx="228" cy="196" r="13" fill="${P.p}"/></g>`,
-  `${body(P.p)}<g class="hd">${neck(P.r)}<circle cx="150" cy="158" r="82" fill="${P.r}"/>${eyes(162)}<path d="M64 128a86 92 0 0 1 172 0z" fill="${P.b}"/><rect x="54" y="106" width="192" height="32" rx="16" fill="#fff"/><circle cx="150" cy="30" r="17" fill="#fff"/><path d="M150 168a12 14 0 0 1 0 28z" fill="${P.o}"/><path d="M122 208a28 22 0 0 0 56 0z" fill="#fff"/></g>`,
-  `<g fill="${P.b}">${[[72, 90], [112, 52], [164, 44], [214, 70], [242, 118], [246, 172], [54, 142], [58, 194], [240, 214]].map(([a, b]) => `<circle cx="${a}" cy="${b}" r="42"/>`).join('')}</g>${body(P.r)}<g class="hd">${neck(P.o)}<path d="M72 106a78 40 0 0 1 156 0v58a78 82 0 0 1-156 0z" fill="${P.o}"/>${eyes(150, P.b)}<path d="M150 158a11 14 0 0 1 0 28z" fill="${P.r}"/><path d="M124 200a26 24 0 0 0 52 0z" fill="${P.p}"/></g><g fill="${P.b}"><circle cx="98" cy="80" r="26"/><circle cx="140" cy="70" r="28"/><circle cx="186" cy="76" r="28"/></g>`,
-  `${body(P.o)}<g class="hd">${neck(P.w)}<rect x="74" y="48" width="152" height="196" rx="74" fill="#fff"/><path d="M66 150V128a84 90 0 0 1 168 0v22" fill="none" stroke="${P.r}" stroke-width="22"/><rect x="48" y="126" width="36" height="66" rx="18" fill="${P.r}"/><rect x="216" y="126" width="36" height="66" rx="18" fill="${P.r}"/><g class="ey"><circle cx="118" cy="146" r="19" fill="${P.p}"/><circle cx="182" cy="146" r="19" fill="${P.p}"/><g class="pu" fill="${P.o}"><circle cx="118" cy="146" r="10"/><circle cx="182" cy="146" r="10"/></g></g><path d="M150 152a13 15 0 0 1 0 30z" fill="${P.p}"/><path d="M106 206a22 20 0 0 1 44-6 22 20 0 0 1 44 6z" fill="${P.o}"/></g>`];
-const fe = $$('.face').map((el, i) => { el.innerHTML = `<svg viewBox="0 0 300 276" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${FACES[i]}</svg>`; return { el, pu: $('.pu', el), x: 0, y: 0 }; });
+/* Portraits (see faces.js): eyes and head turn slightly towards the pointer */
+const fe = $$('.face').map((el, i) => { el.innerHTML = FACES[i]; return { el, eyes: $('.pu', el), front: $('.fr', el), x: 0, y: 0 }; });
 job($('#faces'), () => { const bs = fe.map(f => f.el.getBoundingClientRect()); fe.forEach((f, i) => {
-  const b = bs[i], dx = mouse.x - b.left - b.width / 2, dy = mouse.y - b.top - b.height * .55, d = Math.hypot(dx, dy) || 1, m = Math.min(9, d / 22), k = calm ? 1 : .16;
-  const nx = f.x + (dx / d * m - f.x) * k, ny = f.y + (dy / d * m - f.y) * k; if (Math.abs(nx - f.x) + Math.abs(ny - f.y) < .02) return; f.x = nx; f.y = ny; f.pu.setAttribute('transform', `translate(${nx.toFixed(2)} ${ny.toFixed(2)})`);
+  const b = bs[i], dx = mouse.x - b.left - b.width / 2, dy = mouse.y - b.top - b.height * .5, d = Math.hypot(dx, dy) || 1, m = Math.min(1, d / 260), k = calm ? 1 : .09;
+  const nx = f.x + (dx / d * m - f.x) * k, ny = f.y + (dy / d * m - f.y) * k; if (Math.abs(nx - f.x) + Math.abs(ny - f.y) < .002) return; f.x = nx; f.y = ny;
+  f.eyes.setAttribute('transform', `translate(${(nx * 3).toFixed(2)} ${(ny * 2.4).toFixed(2)})`); f.front.setAttribute('transform', `translate(${(nx * 2.4).toFixed(2)} ${(ny * 1.6).toFixed(2)})`);
 }); });
 
 /* Contact */
@@ -291,7 +302,7 @@ const paint = () => {
   head.style.transform = `translateX(${mix(xs[k], xs[k + 1], clamp((y - marks[k]) / (marks[k + 1] - marks[k]), 0, 1))}px)`;
   stops.forEach((a, i) => a.classList.toggle('on', i === k));
   const pinned = !calm && run.top < innerHeight * .4 && run.bottom > innerHeight * .75;   // the factory has its own belt there
-  line.classList.toggle('show', y > marks[0] && y < marks[4] && !pinned && !auditing);
+  line.classList.toggle('show', y > marks[0] && y < marks[4] && !pinned && !auditing && !document.documentElement.classList.contains('vibed'));
 };
 addEventListener('scroll', paint, { passive: true }); paint();
 
@@ -299,17 +310,21 @@ addEventListener('scroll', paint, { passive: true }); paint();
 const over = $('#over'), bar = $('#bar');
 const rgb = s => (s.match(/[\d.]+/g) || []).map(Number);
 const ground = e => { for (; e; e = e.parentElement) { const c = rgb(getComputedStyle(e).backgroundColor); if (c.length === 3 || c[3] > .5) return c.slice(0, 3); } return [255, 255, 255]; };
-const audit = () => {
+const measurePage = () => {
   const out = []; let min = 99, n = 0, bad = 0, small = 0, tgt = 0;
   for (const e of $$('body *')) {
-    if (e.closest('[data-exhibit],.xray,.vh,#over,#bar,.skip,script,svg') || !e.checkVisibility({ visibilityProperty: true })) continue;
+    if (e.closest('[data-exhibit],.xray,.vh,#over,#bar,#nixbar,.skip,script,svg') || !e.checkVisibility({ visibilityProperty: true })) continue;
     const text = e.matches('.kin') || (!e.closest('.kin') && [...e.childNodes].some(c => c.nodeType === 3 && c.data.trim()));
     const box = e.getBoundingClientRect();
     if (e.matches('button,a,input,[role=slider]') && !e.closest('p')) { tgt++; if (box.height < 43.5 || box.width < 43.5) small++; }
     if (!text || !box.width || e.closest('#wave') && e.tagName === 'SPAN') { if (!e.matches('#wave')) continue; }
-    const r = ratio(rgb(getComputedStyle(e.id === 'wave' ? e.firstElementChild : e).color).slice(0, 3), ground(e)); n++; min = Math.min(min, r); if (r < 4.5) bad++;
+    const r = ratio(rgb(getComputedStyle(e.id === 'wave' && e.firstElementChild || e).color).slice(0, 3), ground(e)); n++; min = Math.min(min, r); if (r < 4.5) bad++;
     if (!e.closest('#nav')) out.push(`<i style="left:${box.left + scrollX}px;top:${box.top + scrollY}px;width:${box.width}px;height:${box.height}px"><b>${num1(floor1(r))}:1</b></i>`);
   }
+  return { out, min, n, bad, small, tgt };
+};
+const audit = () => {
+  const { out, min, n, bad, small, tgt } = measurePage();
   over.innerHTML = out.join('');
   $('p', bar).innerHTML = `<b>${n} text elements checked.</b> Weakest contrast is ${num1(floor1(min))}:1, ${bad} below 4.5:1. Targets under 44 px: ${small} of ${tgt}. The demos, broken on purpose, don’t count.`;
 };
@@ -320,10 +335,15 @@ addEventListener('keydown', e => { if (e.key === 'Escape' && auditing) setAudit(
 
 /* Resize. Phone browsers change height as the address bar hides, so small height changes are ignored */
 let rw = innerWidth, rh = innerHeight, rt;
-addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { if (rw === innerWidth && Math.abs(rh - innerHeight) < 130) return; rw = innerWidth; rh = innerHeight; hk.fit(); ek.fit(); fitFab(); last = el2 = ''; paint(); if (auditing) audit(); }, 120); });
+const refit = () => { hk.fit(); scene?.measure(); ek.fit(); fitFab(); last = el2 = ''; paint(); if (auditing) audit(); };
+addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { if (rw === innerWidth && Math.abs(rh - innerHeight) < 130) return; rw = innerWidth; rh = innerHeight; if (!document.documentElement.classList.contains('vibed')) refit(); dispatchEvent(new Event('nix:resize')); }, 120); });
 
 const loop = n => { for (const j of jobs) if (j.on) j.fn(n); requestAnimationFrame(loop); };
 requestAnimationFrame(loop);
+
+/* Shared with the other scripts */
+const nix = { $, $$, calm, clamp, mix, ratio, floor1, num1, job, measurePage, refit, paint, setAudit };
+startScreen(nix); startVibes(nix); startAgents(nix);
 };
 const F1 = document.fonts;
 Promise.race([Promise.all([F1.load('560 40px Outfit', 'NIX')]), new Promise(r => setTimeout(r, 3000))]).then(start, start);

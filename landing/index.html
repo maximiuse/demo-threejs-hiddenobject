@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>NIX Design</title>
-<meta name="claude:search" content="Landing page for NIX Design, a UI/UX studio of AI-enabled designers: accessibility audits, vibe code audits, a software factory, prototypes. Visitors move an x-ray lens over the headline, hunt for seven defects in a fake app, tune a contrast pair, play with prototypes and run a live contrast check of the page itself. Light grey ground, deep teal, yellow, lilac and orange rounded panels with large soft geometric type.">
+<meta name="claude:search" content="Landing page for NIX Design, a UI/UX studio of AI-enabled designers: accessibility audits, vibe code audits, a software factory, prototypes. Visitors move a glass x-ray lens over the headline, vibe-code the whole page and nix it back, check the contrast of their own screenshot, hunt for seven defects in a fake app, tune a contrast pair, play with prototypes and run a live contrast check of the page itself. Light grey ground, deep teal, yellow, lilac and orange rounded panels with large soft geometric type.">
 <meta name="description" content="A UI/UX studio where every designer runs their own AI agents. Accessibility audits, vibe code audits, a software factory and prototypes.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="preload" href="fonts/outfit-latin.woff2" as="font" type="font/woff2" crossorigin>
@@ -43,6 +43,7 @@
     <div class="foot">
       <a class="btn" href="#contact" data-n="56 px tall">Show us a screen</a>
       <a class="btn line" href="#vibe" data-n="56 px tall">Find seven defects</a>
+      <button type="button" class="btn lil" id="ruin" data-n="handle with care">Vibe-code this page</button>
       <div class="tray" data-n="44 px targets">
         <p id="tell"><b id="cr">13.2:1</b> <span id="verdict">headline contrast, passes</span></p>
         <div class="inks" id="inks" role="group" aria-label="Headline colour">
@@ -51,10 +52,28 @@
       </div>
     </div>
   </div>
+  <div class="slop" id="slop" hidden>
+    <p class="pill">✨ Introducing NIX.ai 2.0</p>
+    <h1>Hello, undefined! 👋<br>Transform Your Vision Into Reality</h1>
+    <p>The all-in-one AI-powered platform to supercharge your seamless workflow.</p>
+    <div><a class="btn" href="#contact">Get Started 🚀</a><a class="btn" href="#contact">Get Started 🚀</a></div>
+    <ul><li><b>1,000,000+</b> happy users</li><li><b>99.9%</b> satisfaction</li><li><b>NaN</b> integrations</li></ul>
+  </div>
 </section>
 
 <section class="state band" aria-label="About us">
   <p id="wave">Our agents sketch options, write code and run checks faster than any of us. We decide which problem is worth solving, which answer makes sense to a person, and what gets nixed.</p>
+  <div class="desk" aria-hidden="true">
+    <ol id="thread">
+      <li><b>Copy agent</b> <span>“Faster” is weak. Try “10× faster” 🚀</span></li>
+      <li><b>Spacing agent</b> <span>That adds a line. Also, 10× what?</span></li>
+      <li><b>Ana</b> <span>Nixed. Nobody measured it.</span></li>
+    </ol>
+    <div class="gap" id="gap"><b></b></div>
+    <div class="cur" data-who="space" style="--t:var(--sky)"><svg viewBox="0 0 24 24"><path d="M3 2l18 8-8 3-3 8z"/></svg><span>Spacing agent</span></div>
+    <div class="cur" data-who="copy" style="--t:var(--pink)"><svg viewBox="0 0 24 24"><path d="M3 2l18 8-8 3-3 8z"/></svg><span>Copy agent</span></div>
+    <div class="cur" data-who="ana" style="--t:var(--yellow)"><svg viewBox="0 0 24 24"><path d="M3 2l18 8-8 3-3 8z"/></svg><span>Ana</span></div>
+  </div>
 </section>
 
 <section class="serv band" id="services">
@@ -115,6 +134,21 @@
     </div>
     <ul class="verd" id="verd" aria-live="polite"><li><b>3:1</b> large text and icons <span></span></li><li><b>4.5:1</b> body text <span></span></li><li><b>7:1</b> strict AAA level <span></span></li></ul>
     <div class="fixit"><button type="button" class="btn" id="fix">Fix this pair</button><p id="pair"></p></div>
+  </div>
+  <div class="scope" id="scope">
+    <div class="shead"><h3>Put your own screen under the lens</h3><p class="sub">Drop a screenshot here, paste it or choose a file. It stays in your browser, we never see it.</p></div>
+    <div class="bench">
+      <div class="tablet"><div class="shot" id="shot" tabindex="0" role="application" aria-label="Lens over a screenshot. Move it with the arrow keys, hold Shift for bigger steps" aria-describedby="shotread"><canvas id="pic" aria-hidden="true"></canvas></div></div>
+      <div class="read">
+        <div id="shotread" aria-live="polite"><p class="big" id="shotnum">–</p><p id="shotverd"></p></div>
+        <p class="pairs"><i id="swa"></i><i id="swb"></i><span id="shotpair"></span></p>
+        <p id="modl"><b>See it with</b></p>
+        <div class="modes" id="modes" role="group" aria-labelledby="modl"><button type="button" value="plain" aria-pressed="true">typical sight</button><button type="button" value="red" aria-pressed="false">red blindness</button><button type="button" value="green" aria-pressed="false">green blindness</button><button type="button" value="blue" aria-pressed="false">blue blindness</button><button type="button" value="blur" aria-pressed="false">low vision</button><button type="button" value="haze" aria-pressed="false">a cataract</button></div>
+        <p id="shotsay" role="status">Move the lens over any text to read its contrast.</p>
+        <div class="acts"><button type="button" class="btn" id="pick">Choose a screenshot</button><button type="button" class="btn line" id="resample" hidden>Back to our sample</button><input type="file" id="file" accept="image/*" hidden></div>
+        <p class="note">Contrast is estimated from pixels. Gradients and photos still need a person.</p>
+      </div>
+    </div>
   </div>
   <div class="checks band">
     <h3>Contrast takes fifteen minutes. The other two weeks go into this</h3>
@@ -230,6 +264,9 @@
 <nav id="line" aria-label="Chapters"><a href="#services">Services</a><i></i><i></i><i></i><a href="#vibe">Audit</a><i></i><i></i><i></i><a href="#factory">Build</a><i></i><i></i><i></i><a href="#team">People</a><b></b></nav>
 <div id="over" aria-hidden="true" hidden></div>
 <div id="bar" role="status" hidden><p></p><button type="button" class="btn" id="off">Close the audit</button></div>
+<div id="nixbar" role="status" hidden><p></p><button type="button">Nix it</button></div>
+<div id="sweep" aria-hidden="true"></div>
+<script src="glass.js"></script><script src="hero-lens.js"></script><script src="faces.js"></script><script src="screen.js"></script><script src="agents.js"></script><script src="vibes.js"></script>
 <script src="main.js"></script>
 </body>
 </html>
