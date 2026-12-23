@@ -1,0 +1,8 @@
+{
+  "storageKey": "house-planner",
+  "quote": {
+    "_help": "endpoint — URL, куда уходит POST с JSON заявки; в ответ нужен JSON {\"ok\": true}. Если пусто, но задан email — откроется почтовая программа клиента.",
+    "endpoint": "",
+    "email": ""
+  }
+}

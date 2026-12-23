@@ -1,0 +1,75 @@
+{
+  "_help": [
+    "Все цены планировщика — только здесь. Остальные файлы сумм не содержат.",
+    "pricesIncludeVat=false: суммы ниже без НДС, на экране показываются с НДС (vatRate).",
+    "Цена опции — число (за всё) или объект со ставками, которые складываются:",
+    "  fixed — фиксированно; floorM2 — за м² пола; interiorM2 — за м² внутренних стен;",
+    "  wallM2 — за м² фасада (без стороны входа, если у неё своя отделка); entranceM2 — за м² стороны входа;",
+    "  roofM2 — за м² крыши; bathM2 — за м² пола и стен санузла; terraceM2 — за м² террасы;",
+    "  railingM — за метр ограждения; windows — за окно; bedrooms — за каждую спальню.",
+    "0 — без доплаты; отрицательная цена — скидка. Ключи совпадают с id в catalog.json (проверяет npm test)."
+  ],
+  "currency": "EUR",
+  "locale": "en-IE",
+  "vatRate": 0.21,
+  "pricesIncludeVat": false,
+  "roundTo": 1,
+
+  "options": {
+    "size": { "s18": 21900, "s22": 24800, "s29": 32600, "s40": 42900, "l46": 51400, "s65": 65800 },
+    "layout": { "studio": 0, "one": 1450, "two": 2900 },
+
+    "roof": { "gable": 0, "flat": 450, "mono": 225 },
+    "cladding": {
+      "spruce": 0,
+      "larch": { "wallM2": 14 },
+      "charred": { "wallM2": 32 },
+      "white": { "wallM2": 6 },
+      "steel": { "wallM2": 19 },
+      "render": { "wallM2": 24 }
+    },
+    "entrance": {
+      "same": 0,
+      "larch": { "entranceM2": 18 },
+      "charred": { "entranceM2": 36 },
+      "white": { "entranceM2": 9 },
+      "steel": { "entranceM2": 22 }
+    },
+    "roofColor": { "anthracite": 0, "black": 0, "brown": 0, "red": { "roofM2": 2 }, "green": { "roofM2": 2 } },
+    "frame": { "anthracite": 0, "white": 0, "oak": { "windows": 65 }, "black": { "windows": 25 } },
+    "glazing": { "standard": 0, "panorama": 1150 },
+    "door": { "slim": 0, "solid": 0, "glass": 280 },
+
+    "floor": {
+      "oak": 0,
+      "grey": 0,
+      "walnut": { "floorM2": 6 },
+      "herringbone": { "floorM2": 22 },
+      "vinyl": { "floorM2": 11 }
+    },
+    "walls": { "white": 0, "pine": { "interiorM2": 18 }, "birch": { "interiorM2": 15.5 }, "lightgrey": 0, "sage": { "interiorM2": 2 } },
+    "tiles": { "white": 0, "stone": { "bathM2": 7 }, "graphite": { "bathM2": 9 }, "terrazzo": { "bathM2": 16 } },
+    "kitchenColor": { "white": 0, "anthracite": 120, "sage": 120, "oak": 260 },
+    "worktop": { "white": 0, "oak": 95, "stone": 340 },
+
+    "shower": { "shower90": 0, "shower80": 0, "shower120": 415, "bath140": 245, "bath160": 300 },
+    "bathroom": { "toilet": 0, "basin": 0, "washer": 520, "towel": 165 },
+    "cooker": { "ceramic": 0, "induction": 290, "oven": 480 },
+    "kitchen": { "fridge": 0, "dishwasher": 540, "hood": 210 },
+    "dining": { "none": 0, "two": 260, "four": 430 },
+    "sofa": { "none": 0, "two": 490, "three": 720, "corner": 1180 },
+    "living": { "coffee": 120, "tv": 310, "bookcase": 240, "armchair": 330, "plant": 45 },
+    "bed": { "none": 0, "bed140": 390, "bed160": 460, "bed180": 540 },
+    "bedroom": { "bedside": 130, "wardrobe": { "bedrooms": 420 }, "desk": 220, "single": 310 },
+
+    "terrace": { "none": 0, "small": { "terraceM2": 145 }, "full": { "terraceM2": 120 }, "large": { "terraceM2": 110 } },
+    "decking": { "larch": 0, "wpcGrey": { "terraceM2": 22 }, "wpcDark": { "terraceM2": 22 } },
+    "railing": { "none": 0, "wood": { "railingM": 95 }, "glass": { "railingM": 210 } },
+    "canopy": { "none": 0, "pergola": { "fixed": 350, "terraceM2": 60 }, "roof": { "fixed": 480, "terraceM2": 135 } },
+
+    "insulation": { "standard": 0, "winter": { "floorM2": 48 }, "passive": { "floorM2": 115 } },
+    "heating": { "panels": 0, "underfloor": { "floorM2": 42 }, "heatpump": 1650 },
+    "foundation": { "blocks": 0, "screws": { "fixed": 600, "floorM2": 28 }, "slab": { "fixed": 900, "floorM2": 74 } },
+    "extras": { "solar": 3900, "lights": 260, "gutters": 380, "assembly": { "fixed": 900, "floorM2": 45 } }
+  }
+}

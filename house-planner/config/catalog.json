@@ -1,0 +1,293 @@
+{
+  "steps": [
+    { "id": "house", "title": "House", "view": ["outside"], "groups": ["size", "layout"] },
+    { "id": "exterior", "title": "Exterior", "view": ["outside"], "groups": ["roof", "cladding", "entrance", "roofColor", "frame", "glazing", "door"] },
+    { "id": "interior", "title": "Interior", "view": ["inside"], "groups": ["floor", "walls", "tiles", "kitchenColor", "worktop"] },
+    { "id": "furnishing", "title": "Furnishing", "view": ["inside", "plan"], "groups": ["shower", "bathroom", "cooker", "kitchen", "dining", "sofa", "living", "bed", "bedroom"] },
+    { "id": "terrace", "title": "Terrace", "view": ["outside", "plan"], "groups": ["terrace", "decking", "railing", "canopy"] },
+    { "id": "extras", "title": "Extras", "view": ["outside"], "groups": ["insulation", "heating", "foundation", "extras"] },
+    { "id": "quote", "title": "Quote", "groups": [] }
+  ],
+
+  "groups": {
+    "size": {
+      "title": "Size", "default": "s22",
+      "options": [
+        { "id": "s18", "name": "6.0 × 3.0 m", "length": 6.0, "width": 3.0, "bath": 1.56, "layouts": ["studio"] },
+        { "id": "s22", "name": "7.2 × 3.0 m", "length": 7.2, "width": 3.0, "bath": 1.56, "layouts": ["studio"] },
+        { "id": "s29", "name": "8.4 × 3.5 m", "length": 8.4, "width": 3.5, "bath": 1.56, "bedroom": 2.5, "layouts": ["studio", "one"] },
+        { "id": "s40", "name": "10.0 × 4.0 m", "length": 10.0, "width": 4.0, "bath": 1.7, "bedroom": 2.9, "layouts": ["studio", "one"] },
+        { "id": "l46", "name": "L-shaped, 9.0 × 4.0 m", "length": 9.0, "width": 4.0, "bath": 1.7, "wing": { "width": 3.2, "depth": 3.0 }, "layouts": ["one"], "roofs": ["gable", "flat"] },
+        { "id": "s65", "name": "12.0 × 5.4 m", "length": 12.0, "width": 5.4, "bath": 1.9, "bedroom": 3.4, "layouts": ["one", "two"] }
+      ]
+    },
+    "layout": {
+      "title": "Layout", "default": "studio", "view": ["plan"],
+      "options": [
+        { "id": "studio", "name": "Studio", "note": "One open living space" },
+        { "id": "one", "name": "One bedroom", "note": "Separate bedroom" },
+        { "id": "two", "name": "Two bedrooms", "note": "Main and second bedroom" }
+      ]
+    },
+
+    "roof": {
+      "title": "Roof shape", "default": "gable",
+      "options": [
+        { "id": "gable", "name": "Gable roof", "pitch": 27 },
+        { "id": "flat", "name": "Flat roof" },
+        { "id": "mono", "name": "Mono-pitch roof", "pitch": 8 }
+      ]
+    },
+    "cladding": {
+      "title": "Cladding", "default": "spruce", "display": "swatch",
+      "options": [
+        { "id": "spruce", "name": "Natural spruce", "material": { "pattern": "boards", "colors": ["#e3c18d", "#dcb67e", "#e8ca9a", "#d8b078"], "line": "#a98252", "size": 0.14 } },
+        { "id": "larch", "name": "Larch", "material": { "pattern": "boards", "colors": ["#d9a35f", "#cf9651", "#e2b072", "#c98d49"], "line": "#8d5e2b", "size": 0.12 } },
+        { "id": "charred", "name": "Charred wood", "material": { "pattern": "boards", "colors": ["#34302e", "#2b2826", "#3d3835", "#302c2a"], "line": "#151312", "size": 0.14 } },
+        { "id": "white", "name": "White boards", "material": { "pattern": "boards", "colors": ["#efeee9", "#f3f2ee", "#ebeae4"], "line": "#bdbbb2", "size": 0.16 } },
+        { "id": "steel", "name": "Anthracite standing seam steel", "material": { "pattern": "seam", "colors": ["#353c42"], "line": "#1f2428", "size": 0.42, "metal": true } },
+        { "id": "render", "name": "Light render", "material": { "pattern": "render", "colors": ["#e6e1d6"] } }
+      ]
+    },
+    "entrance": {
+      "title": "Entrance side", "default": "same", "display": "swatch",
+      "options": [
+        { "id": "same", "name": "Same as the rest" },
+        { "id": "larch", "name": "Larch", "use": "larch" },
+        { "id": "charred", "name": "Charred wood", "use": "charred" },
+        { "id": "white", "name": "White boards", "use": "white" },
+        { "id": "steel", "name": "Standing seam steel", "use": "steel" }
+      ]
+    },
+    "roofColor": {
+      "title": "Roof colour", "default": "anthracite", "display": "swatch",
+      "options": [
+        { "id": "anthracite", "name": "Anthracite", "material": { "pattern": "seam", "colors": ["#474e54"], "line": "#2c3135", "size": 0.5, "metal": true } },
+        { "id": "black", "name": "Black", "material": { "pattern": "seam", "colors": ["#26292c"], "line": "#121415", "size": 0.5, "metal": true } },
+        { "id": "brown", "name": "Brown", "material": { "pattern": "seam", "colors": ["#5d4436"], "line": "#3b2a21", "size": 0.5, "metal": true } },
+        { "id": "red", "name": "Brick red", "material": { "pattern": "seam", "colors": ["#8f3d30"], "line": "#5f271e", "size": 0.5, "metal": true } },
+        { "id": "green", "name": "Forest green", "material": { "pattern": "seam", "colors": ["#3c5a48"], "line": "#263b2f", "size": 0.5, "metal": true } }
+      ]
+    },
+    "frame": {
+      "title": "Window and door colour", "default": "anthracite", "display": "swatch",
+      "options": [
+        { "id": "anthracite", "name": "Anthracite", "material": { "pattern": "plain", "colors": ["#434b52"] } },
+        { "id": "white", "name": "White", "material": { "pattern": "plain", "colors": ["#f4f4f1"] } },
+        { "id": "oak", "name": "Oak look", "material": { "pattern": "plain", "colors": ["#a8763f"] } },
+        { "id": "black", "name": "Black", "material": { "pattern": "plain", "colors": ["#1f2225"] } }
+      ]
+    },
+    "glazing": {
+      "title": "Front window", "default": "standard",
+      "options": [
+        { "id": "standard", "name": "Standard window" },
+        { "id": "panorama", "name": "Floor-to-ceiling window" }
+      ]
+    },
+    "door": {
+      "title": "Front door", "default": "slim",
+      "options": [
+        { "id": "slim", "name": "Door with slim glass strip" },
+        { "id": "solid", "name": "Solid door" },
+        { "id": "glass", "name": "Fully glazed door" }
+      ]
+    },
+
+    "floor": {
+      "title": "Floor", "default": "oak", "display": "swatch",
+      "options": [
+        { "id": "oak", "name": "Light oak laminate", "material": { "pattern": "laminate", "colors": ["#e6cfa4", "#dfc595", "#ead6b0", "#d9bd8b"], "line": "#c3a673", "size": 0.16 } },
+        { "id": "grey", "name": "Grey oak laminate", "material": { "pattern": "laminate", "colors": ["#c5bfb5", "#bab3a8", "#cdc8bf", "#b3aca1"], "line": "#97907f", "size": 0.16 } },
+        { "id": "walnut", "name": "Walnut laminate", "material": { "pattern": "laminate", "colors": ["#8a6244", "#7d573b", "#966d4d", "#755036"], "line": "#553924", "size": 0.16 } },
+        { "id": "herringbone", "name": "Oak herringbone", "material": { "pattern": "herringbone", "colors": ["#d9b987", "#cfac77", "#e1c598", "#c8a46d"], "line": "#a5834f", "size": 0.1 } },
+        { "id": "vinyl", "name": "Concrete-look vinyl", "material": { "pattern": "tiles", "colors": ["#b9bab8", "#b3b4b2", "#bfc0be"], "line": "#a3a4a2", "size": 0.6 } }
+      ]
+    },
+    "walls": {
+      "title": "Interior walls", "default": "white", "display": "swatch",
+      "options": [
+        { "id": "white", "name": "White paint", "material": { "pattern": "plain", "colors": ["#f4f3f0"] } },
+        { "id": "pine", "name": "Pine panelling", "material": { "pattern": "panelling", "colors": ["#d9ae78", "#d4a66e", "#dfb683"], "line": "#a47743", "size": 0.12 } },
+        { "id": "birch", "name": "Birch plywood", "material": { "pattern": "sheets", "colors": ["#dfc497", "#dabd8e"], "line": "#c2a472", "size": 1.22 } },
+        { "id": "lightgrey", "name": "Light grey paint", "material": { "pattern": "plain", "colors": ["#d3d6d7"] } },
+        { "id": "sage", "name": "Sage paint", "material": { "pattern": "plain", "colors": ["#c3cdbd"] } }
+      ]
+    },
+    "tiles": {
+      "title": "Bathroom tiles", "default": "white", "display": "swatch",
+      "options": [
+        { "id": "white", "name": "White tiles", "material": { "pattern": "tiles", "colors": ["#f3f4f3", "#eff1f0"], "line": "#cfd4d4", "size": 0.2 }, "floor": { "pattern": "tiles", "colors": ["#c9cdce", "#c3c8c9"], "line": "#a9afb0", "size": 0.3 } },
+        { "id": "stone", "name": "Beige stone", "material": { "pattern": "tiles", "colors": ["#ddd2c0", "#d6cab6", "#e2d8c8"], "line": "#bfb29c", "size": 0.3 }, "floor": { "pattern": "tiles", "colors": ["#c4b6a0", "#bdae97"], "line": "#a08f77", "size": 0.3 } },
+        { "id": "graphite", "name": "Graphite", "material": { "pattern": "tiles", "colors": ["#6a7075", "#636a6f"], "line": "#4b5155", "size": 0.3 }, "floor": { "pattern": "tiles", "colors": ["#4c5257", "#474d52"], "line": "#34393d", "size": 0.3 } },
+        { "id": "terrazzo", "name": "Terrazzo", "material": { "pattern": "terrazzo", "colors": ["#ece8e1", "#b98f7a", "#7f8d8a", "#d1b48c", "#5f6467"], "line": "#d3cec5", "size": 0.6 }, "floor": { "pattern": "terrazzo", "colors": ["#ddd8cf", "#b98f7a", "#7f8d8a", "#d1b48c", "#5f6467"], "line": "#c4beb3", "size": 0.6 } }
+      ]
+    },
+    "kitchenColor": {
+      "title": "Kitchen colour", "default": "white", "display": "swatch",
+      "options": [
+        { "id": "white", "name": "White", "material": { "pattern": "plain", "colors": ["#f1f1ef"] } },
+        { "id": "anthracite", "name": "Anthracite", "material": { "pattern": "plain", "colors": ["#4a5157"] } },
+        { "id": "sage", "name": "Sage", "material": { "pattern": "plain", "colors": ["#8fa18a"] } },
+        { "id": "oak", "name": "Oak veneer", "material": { "pattern": "boards", "colors": ["#c99f68", "#c4985f", "#cfa771"], "line": "#b58a53", "size": 0.2 } }
+      ]
+    },
+    "worktop": {
+      "title": "Worktop", "default": "white", "display": "swatch",
+      "options": [
+        { "id": "white", "name": "White laminate", "material": { "pattern": "plain", "colors": ["#fafaf8"] } },
+        { "id": "oak", "name": "Solid oak", "material": { "pattern": "laminate", "colors": ["#c08f55", "#b98749", "#c89a62"], "line": "#9a6d37", "size": 0.08 } },
+        { "id": "stone", "name": "Dark stone", "material": { "pattern": "render", "colors": ["#3b3f43"] } }
+      ]
+    },
+
+    "shower": {
+      "title": "Shower or bath", "default": "shower90",
+      "options": [
+        { "id": "shower90", "name": "Shower 90 × 90", "kind": "shower", "size": [0.9, 0.9] },
+        { "id": "shower80", "name": "Shower 80 × 80", "kind": "shower", "size": [0.8, 0.8] },
+        { "id": "shower120", "name": "Built-in shower 120 × 80", "kind": "shower", "size": [0.8, 1.2] },
+        { "id": "bath140", "name": "Bathtub 140 × 70", "kind": "bathtub", "size": [0.7, 1.4] },
+        { "id": "bath160", "name": "Bathtub 160 × 70", "kind": "bathtub", "size": [0.7, 1.6] }
+      ]
+    },
+    "bathroom": {
+      "title": "Bathroom", "multi": true, "default": ["toilet", "basin"],
+      "options": [
+        { "id": "toilet", "name": "Toilet", "locked": true },
+        { "id": "basin", "name": "Washbasin with mirror", "locked": true },
+        { "id": "washer", "name": "Washing machine" },
+        { "id": "towel", "name": "Heated towel rail" }
+      ]
+    },
+    "cooker": {
+      "title": "Cooker", "default": "ceramic",
+      "options": [
+        { "id": "ceramic", "name": "Unit with ceramic hob" },
+        { "id": "induction", "name": "Unit with induction hob" },
+        { "id": "oven", "name": "Induction hob and oven", "oven": true }
+      ]
+    },
+    "kitchen": {
+      "title": "Kitchen", "multi": true, "default": ["fridge"],
+      "options": [
+        { "id": "fridge", "name": "Fridge-freezer" },
+        { "id": "dishwasher", "name": "Dishwasher" },
+        { "id": "hood", "name": "Cooker hood" }
+      ]
+    },
+    "dining": {
+      "title": "Dining area", "default": "two",
+      "options": [
+        { "id": "none", "name": "No table" },
+        { "id": "two", "name": "Table and 2 chairs", "seats": 2, "size": [0.8, 0.8] },
+        { "id": "four", "name": "Table and 4 chairs", "seats": 4, "size": [0.8, 1.2] }
+      ]
+    },
+    "sofa": {
+      "title": "Sofa", "default": "three",
+      "options": [
+        { "id": "none", "name": "No sofa" },
+        { "id": "two", "name": "Two-seat sofa, 150 cm", "size": [1.5, 0.85] },
+        { "id": "three", "name": "Three-seat sofa bed, 200 cm", "size": [2.0, 0.9] },
+        { "id": "corner", "name": "Corner sofa, 240 × 160 cm", "size": [2.4, 1.6], "corner": true }
+      ]
+    },
+    "living": {
+      "title": "Living room", "multi": true, "default": [],
+      "options": [
+        { "id": "coffee", "name": "Coffee table", "size": [0.9, 0.5] },
+        { "id": "tv", "name": "TV and TV unit", "size": [1.4, 0.38] },
+        { "id": "bookcase", "name": "Bookcase", "size": [0.8, 0.32] },
+        { "id": "armchair", "name": "Armchair", "size": [0.75, 0.78] },
+        { "id": "plant", "name": "Pot plant", "size": [0.4, 0.4] }
+      ]
+    },
+    "bed": {
+      "title": "Bed", "default": "bed160", "requires": { "layout": ["one", "two"] },
+      "options": [
+        { "id": "none", "name": "No bed" },
+        { "id": "bed140", "name": "Double bed 140 × 200", "size": [1.4, 2.06] },
+        { "id": "bed160", "name": "Double bed 160 × 200", "size": [1.6, 2.06] },
+        { "id": "bed180", "name": "Double bed 180 × 200", "size": [1.8, 2.06] }
+      ]
+    },
+    "bedroom": {
+      "title": "Bedroom", "multi": true, "default": ["wardrobe"], "requires": { "layout": ["one", "two"] },
+      "options": [
+        { "id": "wardrobe", "name": "Wardrobe", "size": [1.2, 0.6] },
+        { "id": "bedside", "name": "Bedside tables", "size": [0.4, 0.38] },
+        { "id": "desk", "name": "Desk and chair", "size": [1.0, 0.5] },
+        { "id": "single", "name": "Single bed for the second bedroom", "size": [0.94, 2.06], "requires": { "layout": ["two"] } }
+      ]
+    },
+
+    "terrace": {
+      "title": "Terrace", "default": "none",
+      "options": [
+        { "id": "none", "name": "No terrace" },
+        { "id": "small", "name": "Entrance terrace, 2.4 × 1.6 m", "width": 2.4, "depth": 1.6 },
+        { "id": "full", "name": "Terrace along the front, 2 m deep", "depth": 2.0 },
+        { "id": "large", "name": "Terrace along the front, 3 m deep", "depth": 3.0 }
+      ]
+    },
+    "decking": {
+      "title": "Decking", "default": "larch", "display": "swatch", "requires": { "terrace": ["small", "full", "large"] },
+      "options": [
+        { "id": "larch", "name": "Larch", "material": { "pattern": "decking", "colors": ["#c99a63", "#c08f57", "#d2a56f"], "line": "#6f4c28", "size": 0.14 } },
+        { "id": "wpcGrey", "name": "Composite, light grey", "material": { "pattern": "decking", "colors": ["#a9aaa7", "#a3a4a1"], "line": "#6a6b69", "size": 0.14 } },
+        { "id": "wpcDark", "name": "Composite, dark brown", "material": { "pattern": "decking", "colors": ["#5a4639", "#544135"], "line": "#30241c", "size": 0.14 } }
+      ]
+    },
+    "railing": {
+      "title": "Railing", "default": "none", "requires": { "terrace": ["small", "full", "large"] },
+      "options": [
+        { "id": "none", "name": "No railing" },
+        { "id": "wood", "name": "Wooden balustrade" },
+        { "id": "glass", "name": "Glass panels" }
+      ]
+    },
+    "canopy": {
+      "title": "Cover", "default": "none", "requires": { "terrace": ["small", "full", "large"] },
+      "options": [
+        { "id": "none", "name": "Open terrace" },
+        { "id": "pergola", "name": "Wooden pergola" },
+        { "id": "roof", "name": "Glazed canopy" }
+      ]
+    },
+
+    "insulation": {
+      "title": "Insulation", "default": "standard",
+      "options": [
+        { "id": "standard", "name": "Seasonal, 100 mm", "note": "Spring to autumn" },
+        { "id": "winter", "name": "All-year, 150 mm", "note": "For living in all year" },
+        { "id": "passive", "name": "Low-energy, 250 mm", "note": "Lowest heating bills" }
+      ]
+    },
+    "heating": {
+      "title": "Heating", "default": "panels",
+      "options": [
+        { "id": "panels", "name": "Electric panel heaters" },
+        { "id": "underfloor", "name": "Electric underfloor heating" },
+        { "id": "heatpump", "name": "Air-to-air heat pump", "note": "Heats and cools" }
+      ]
+    },
+    "foundation": {
+      "title": "Foundation", "default": "blocks",
+      "options": [
+        { "id": "blocks", "name": "Concrete blocks" },
+        { "id": "screws", "name": "Ground screws" },
+        { "id": "slab", "name": "Concrete slab" }
+      ]
+    },
+    "extras": {
+      "title": "More extras", "multi": true, "default": [],
+      "options": [
+        { "id": "solar", "name": "Solar panels" },
+        { "id": "lights", "name": "Outdoor lights" },
+        { "id": "gutters", "name": "Gutters and downpipes" },
+        { "id": "assembly", "name": "Assembly on site" }
+      ]
+    }
+  }
+}
