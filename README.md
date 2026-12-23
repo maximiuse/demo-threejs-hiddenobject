@@ -20,6 +20,11 @@ The `svetylikmath/` folder contains SvetylikMath, a mobile math solitaire PWA (c
 
 The `chasiki/` folder contains «Часики», a PWA for kids 7+ that teaches reading analog clocks: lessons on the hour, minute and second hands and seven trainers with levels and stars. Source: branch `claude/serene-maxwell-fvh05o`. Live: https://maximiuse.github.io/demo-threejs-hiddenobject/chasiki/
 
+Cyber2you
+------
+
+The `cyber2you/` folder contains the landing page of a fictional cybernetic implant clinic with a Three.js cyborg that can be taken apart. Source: branch `cyber2you`. Live: https://maximiuse.github.io/demo-threejs-hiddenobject/cyber2you/
+
 Features
 --------
 
