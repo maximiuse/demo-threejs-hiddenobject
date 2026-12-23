@@ -1,0 +1,28 @@
+{
+  "name": "cyber2you",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "bake": "node scripts/bake.mjs",
+    "web": "node scripts/web.mjs",
+    "dev": "vite --port 5173 --strictPort",
+    "build": "vite build",
+    "build:viewer": "vite build --mode viewer",
+    "preview": "vite preview --port 4173"
+  },
+  "dependencies": {
+    "@fontsource-variable/sofia-sans-semi-condensed": "^5.3.1",
+    "@fontsource-variable/tektur": "^5.3.1",
+    "@fontsource/roboto-condensed": "^5.3.1",
+    "three": "^0.188.0",
+    "three-mesh-bvh": "^0.10.1"
+  },
+  "devDependencies": {
+    "@gltf-transform/core": "^4.5.1",
+    "@gltf-transform/extensions": "^4.5.1",
+    "@gltf-transform/functions": "^4.5.1",
+    "meshoptimizer": "^1.3.0",
+    "vite": "^5.4.21"
+  }
+}

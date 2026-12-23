@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cyber2you, клиника имплантов</title>
+<meta name="description" content="Вымышленная клиника кибернетических имплантов. Просветите тело сканером, разберите хром на детали и соберите свой комплект.">
+<meta name="theme-color" content="#08080c">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23f7ee12' d='M0 0h32v22L22 32H0z'/%3E%3Cpath d='M22 8H10v16h12v-4h-8v-8h8z'/%3E%3C/svg%3E">
+<style>html{background:#08080c;color:#eceae4}</style>
+</head>
+<body class="booting">
+<canvas id="stage" aria-hidden="true"></canvas>
+<div class="scrim" aria-hidden="true"></div>
+<svg id="wires" aria-hidden="true"></svg>
+<div id="tags" aria-hidden="true"></div>
+<div id="tip" role="tooltip" hidden></div>
+
+<header class="top">
+  <a class="logo" href="#hero" aria-label="Cyber2you, в начало">Cyber<b>2</b>you</a>
+  <nav aria-label="Разделы">
+    <a href="#head">Голова</a><a href="#chest">Грудь</a><a href="#arm">Рука</a><a href="#lab">Конструктор</a><a href="#path">Операция</a>
+  </nav>
+  <button id="sound" class="ghost" aria-pressed="false" data-tip="Гул города и сигналы интерфейса">Звук: выкл</button>
+  <a class="btn small" href="#book">Записаться</a>
+</header>
+<nav class="rail" aria-label="Прогресс"></nav>
+
+<main>
+  <section id="hero" class="scene">
+    <div class="copy">
+      <h1 class="glitch" data-text="Тело было черновиком">Тело было черновиком</h1>
+      <p class="lead">Клиника Cyber2you проектирует, вживляет и обслуживает кибернетические импланты. Утром вы приходите человеком, вечером уходите собой.</p>
+      <div class="row"><a class="btn" href="#lab">Собрать комплект</a><a class="btn line" href="#scan">Заглянуть под кожу</a></div>
+      <p class="hint fine">Водите курсором по телу: сканер покажет хром под кожей. Потяните, чтобы повернуть.</p>
+      <p class="hint touch">Сканер ищет хром под кожей. Коснитесь детали, чтобы узнать о ней, или проведите вбок, чтобы повернуть.</p>
+    </div>
+    <div class="load" id="load" role="status"><span>Собираем тело</span><i><b></b></i></div>
+  </section>
+
+  <section id="scan" class="scene tall">
+    <div class="pin"><div class="copy">
+      <h2>Снаружи человек. Внутри решение</h2>
+      <p class="lead">Мы ничего не прячем от пациента. Прокрутите дальше: луч снимет кожу и одежду, а тело развернётся к вам спиной.</p>
+      <dl class="stats">
+        <div><dt>имплантов в этом теле</dt><dd>26</dd></div>
+        <div><dt>собственных тканей</dt><dd>61%</dd></div>
+        <div><dt>сожалений</dt><dd>0</dd></div>
+      </dl>
+    </div></div>
+  </section>
+
+  <section id="head" class="scene series" data-group="head">
+    <div class="pin"><div class="copy">
+      <h2>Голова, которая ничего не забывает</h2>
+      <p class="lead">Девять модулей ставятся за одну операцию. Лицо остаётся вашим.</p>
+      <ol class="parts"></ol>
+    </div></div>
+  </section>
+
+  <section id="chest" class="scene series" data-group="chest">
+    <div class="pin"><div class="copy">
+      <h2>Второе сердце с гарантией</h2>
+      <p class="lead">Реактор, рама и броня. Всё, на чём держится остальной хром.</p>
+      <ol class="parts"></ol>
+    </div></div>
+  </section>
+
+  <section id="arm" class="scene series" data-group="armL">
+    <div class="pin"><div class="copy">
+      <h2>Рука, за которую не страшно</h2>
+      <p class="lead">Восемнадцать суставов, двойная гидравлика и осязание тоньше родного.</p>
+      <ol class="parts"></ol>
+    </div></div>
+  </section>
+
+  <section id="grip" class="scene tall">
+    <div class="pin"><div class="copy">
+      <h2>Проверьте хват</h2>
+      <p class="lead">Держите кнопку, и пальцы сожмутся. Отпустите вовремя: стакан стоит три кредита, а чужая рука дороже.</p>
+      <button id="squeeze" class="btn big">Сжать кулак</button>
+      <div class="gauge"><output id="force">0 кг</output><div class="bar"><b id="forcebar"></b></div><p id="verdict">Рука расслаблена</p></div>
+    </div></div>
+  </section>
+
+  <section id="lab" class="scene">
+    <div class="labpin">
+    <div class="lab-head"><h2>Соберите себя</h2><p>Включайте модули, крутите тело, нажимайте на детали. Красная голограмма показывает то, чего у вас пока нет.</p></div>
+    <form class="panel kits" id="kits" aria-label="Модули"></form>
+    <div class="panel tools" aria-label="Вид">
+      <fieldset class="seg" id="skin"><legend>Слой</legend><label><input type="radio" name="skin" value="on" checked><span>Кожа</span></label><label><input type="radio" name="skin" value="lens"><span>Сканер</span></label><label><input type="radio" name="skin" value="off"><span>Хром</span></label></fieldset>
+      <label class="slide">Разобрать <input type="range" id="explode" min="0" max="100" value="0"><output for="explode">0%</output></label>
+      <fieldset class="neon" id="neon"><legend>Неон</legend></fieldset>
+      <button type="button" class="ghost" id="reset">Сбросить вид</button>
+    </div>
+    </div>
+  </section>
+
+  <section id="path" class="flat yellow">
+    <div class="wrap">
+      <h2>Операция без мистики</h2>
+      <ol class="steps">
+        <li><b>40 минут</b><h3>Скан</h3><p>Снимаем карту нервов, костей и привычек. Больно не будет, стыдно тоже.</p></li>
+        <li><b>6 дней</b><h3>Подгонка</h3><p>Печатаем импланты под вас. Их можно примерить в конструкторе и передумать.</p></li>
+        <li><b>9 часов</b><h3>Установка</h3><p>Два хирурга, один робот и ваш плейлист. Наркоз выбираете вы.</p></li>
+        <li><b>3 недели</b><h3>Калибровка</h3><p>Учимся держать яйцо, руль и чужую ладонь. Именно в таком порядке.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="voices" class="flat">
+    <div class="wrap">
+      <h2>Что говорят после выписки</h2>
+      <div class="voices">
+        <figure><blockquote>Первый месяц я здоровался левой со всеми подряд. Теперь просто открываю банки за весь этаж.</blockquote><figcaption>Марат, курьер<a href="#arm">Киберрука</a></figcaption></figure>
+        <figure><blockquote>Вижу номера машин за три квартала и цену на ценнике до того, как захочу вещь. Экономлю.</blockquote><figcaption>Лика, диспетчер<a href="#head">Оптика</a></figcaption></figure>
+        <figure><blockquote>Мама заметила только на третий день, и то потому, что я перестал сутулиться.</blockquote><figcaption>Ян, звукорежиссёр<a href="#chest">Грудное шасси</a></figcaption></figure>
+      </div>
+      <h2 id="faq">Спрашивают перед операцией</h2>
+      <div class="faq">
+        <details open><summary>Можно ли вернуть всё как было?</summary><p>Накладки снимаются дома, модули головы меняются за один визит. Руку мы храним в криобанке пять лет, и за это время её попросили обратно двое.</p></details>
+        <details><summary>Что такое нагрузка на нервы?</summary><p>Каждый имплант занимает часть внимания мозга. До 60% вы её не заметите. После 85% нужен реактор, отпуск и честный разговор с хирургом.</p></details>
+        <details><summary>Меня могут взломать?</summary><p>Порт закрыт физической шторкой, а прошивки подписаны вашей ДНК. Главной уязвимостью остаются сообщения от бывших.</p></details>
+        <details><summary>Пройду ли я рамку в аэропорту?</summary><p>Рамка запищит, а карта пациента Cyber2you всё объяснит. Приезжайте на двадцать минут раньше.</p></details>
+        <details><summary>Есть ли рассрочка?</summary><p>До 48 месяцев без процентов. Импланты за просрочку не отключаем: мы клиника, а не корпорация.</p></details>
+      </div>
+    </div>
+  </section>
+
+  <section id="book" class="scene">
+    <div class="copy">
+      <h2>Место в теле пока свободно</h2>
+      <p class="lead">Оставьте позывной. Скан бесплатный, решение за вами.</p>
+      <form id="form" class="panel" novalidate>
+        <label for="who">Имя или позывной<input id="who" name="who" autocomplete="off" required maxlength="40"></label>
+        <label for="when">Когда удобно<select id="when" name="when"><option>Сегодня ночью</option><option>Завтра днём</option><option>На выходных</option></select></label>
+        <p id="order"></p>
+        <button class="btn">Записаться на скан</button>
+        <p class="error" id="error" role="alert"></p>
+      </form>
+      <div class="done panel" id="done" role="status" tabindex="-1" hidden></div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <a class="logo" href="#hero">Cyber<b>2</b>you</a>
+    <p>Нижний ярус, док 17. Вход под жёлтой вывеской, открыто всю ночь.</p>
+    <p>Клиника, врачи, пациенты и импланты выдуманы. Форма ничего не отправляет.</p>
+  </div>
+</footer>
+<script type="module" src="/src/landing/main.js"></script>
+</body>
+</html>
